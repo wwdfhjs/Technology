@@ -1,0 +1,156 @@
+\chapter{相关技术与理论基础}\label{ch:theory}
+
+\section{OOXML 文档开放格式规范}\label{sec:ooxml}
+
+\subsection{包、部件与关系}
+
+ECMA-376 将办公文档定义为“包（Package）—部件（Part）—关系（Relationship）”三级结构\cite{ecma376}。包是一个 ZIP 容器；部件是容器内的单个 XML 或二进制文件，承载正文、样式、嵌入对象等内容；关系以独立的 \texttt{.rels} 文件保存，描述“源部件—关系类型—目标部件”的三元组，目标可指向包内部件，也可指向外部资源。
+
+这一结构带来两点工程收益。其一是存储与语义分离：同一份文档的部件可按需拆分，图片、嵌入的表格区域、自定义 XML 扩展均作为独立部件存在，读取时不必解析全部内容。其二是引用可表达：跨组件的数据链接无需定义私有格式，只需在关系文件中登记一条外部关系，并记录目标路径与刷新策略，即可让链接关系随文档一起流转。
+
+包内固定包含内容类型声明部件 \texttt{[Content\_Types].xml} 与包级关系部件 \texttt{\_rels/.rels}，前者登记各部件的 MIME 类型，后者指向主文档部件与文档属性部件。三类文档的部件组织见图 \ref{fig:ooxml}，主要部件的作用见表 \ref{tab:parts}。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      part/.style={draw, fill=white, font=\ttfamily\zihao{-5}, minimum height=7mm,
+                   inner sep=3pt, align=center},
+      rel/.style={-{Latex[length=1.3mm]}, dashed, semithick}
+    ]
+    \draw[thick, rounded corners=3pt] (0,0) rectangle (13.4,5.3);
+    \node[anchor=north west, font=\heiti\zihao{-5}] at (0.15,5.15) {OOXML 包（ZIP 容器）};
+    \node[part] (ct) at (2.65,4.3) {[Content\_Types].xml};
+    \node[part] (rels) at (2.65,3.2) {\_rels/.rels};
+    \node[part] (core) at (2.65,2.1) {docProps/core.xml};
+    \node[part] (app) at (6.6,0.95) {docProps/app.xml（扩展属性）};
+    \node[part] (doc) at (8.4,4.3) {word/document.xml};
+    \node[part] (sheet) at (8.4,3.2) {xl/worksheets/sheet1.xml};
+    \node[part] (slide) at (8.4,2.1) {ppt/slides/slide1.xml};
+    \draw[rel] (rels) -- (doc);
+    \draw[rel] (rels) -- (sheet);
+    \draw[rel] (rels) -- (slide);
+    \draw[rel] (rels) -- (core);
+  \end{tikzpicture}
+  \caption{OOXML 包结构与主要部件}
+  \label{fig:ooxml}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{OOXML 三类文档的主要部件}
+  \label{tab:parts}
+  \tabfont
+  \begin{tabular}{C{2.0cm} L{4.6cm} L{6.2cm}}
+    \toprule
+    \textbf{文档类型} & \textbf{主文档部件} & \textbf{典型附属部件及其作用} \\
+    \midrule
+    字处理 & word/document.xml & styles.xml（样式定义）、numbering.xml（多级编号）、settings.xml（修订与批注开关）、comments.xml（批注内容） \\
+    \addlinespace
+    电子表格 & xl/workbook.xml & worksheets/sheetN.xml（单元格与公式）、sharedStrings.xml（共享字符串表）、calcChain.xml（计算链）、styles.xml \\
+    \addlinespace
+    演示文稿 & ppt/presentation.xml & slides/slideN.xml（页面内容）、slideMasters（母版）、slideLayouts（版式）、notesSlides（备注） \\
+    \addlinespace
+    公共 & docProps/core.xml & app.xml（应用扩展属性）、custom.xml（自定义属性）、.rels（关系集合） \\
+    \bottomrule
+  \end{tabular}
+  \fignote{注：部件路径以 Transitional 模式为例，Strict 模式的命名空间声明不同，部件组织一致。}
+\end{table}
+
+\subsection{标记兼容性与扩展机制}
+
+办公软件的版本演进要求“新版本写入的内容不破坏旧版本的读取”。ECMA-376 为此设计了标记兼容性（Markup Compatibility and Extensibility，MCE）机制，通过 \texttt{AlternateContent}、\texttt{Ignorable}、\texttt{ProcessContent} 与 \texttt{MustUnderstand} 四个属性，约定未知命名空间下的元素应被忽略、处理或拒绝。对本文而言，MCE 的意义在于：跨组件联动所需的链接元数据可以在不破坏既有阅读器的前提下写入文档，从而使“旧版本打开仍可正常显示静态内容，新版本打开可获得链接能力”成为可实现的需求，而非兼容性牺牲。
+
+\section{面向对象分析与 UML 建模方法}\label{sec:uml}
+
+面向对象分析以对象为基本单位，通过识别参与者、用例与实体类，建立问题域的概念模型。UML 2.5.1 定义了十四种图，本文使用其中三种：用例图、活动图与类图\cite{uml251}。
+
+\subsection{用例模型的三类制品}
+
+用例模型由用例图、用例规约与用例活动图共同构成，三者分工明确。用例图从参与者视角给出系统功能的全局视图，元素包括参与者、用例以及关联、包含、扩展、泛化四类关系；其中包含关系表示被包含用例是包含用例的必要组成，扩展关系表示在特定条件下追加的行为。用例规约以结构化表格逐项说明单个用例的前置条件、后置条件、基本流、备选流、异常流与非功能约束，是设计阶段可直接引用的契约。用例活动图以活动节点与迁移边刻画用例内部的执行顺序，泳道对应承担职责的对象，条件分支对应可选流。
+
+三者缺一不可：只有用例图则细节不可执行，只有规约则全局关系不可见，缺少活动图则并发与分支难以校验。本文在第 \ref{ch:req} 章对 7 个核心用例均给出一致性检查通过的规约，并对流程最复杂的两个用例补充活动图。
+
+\subsection{分析类模型}
+
+分析类描述问题域的概念结构，分为实体类、边界类与控制类。实体类承载需要持久化的业务概念，其属性通常来源于业务表单或报表中的字段，类名对应表单名，属性对应表项；边界类描述系统与参与者之间的交互界面；控制类描述用例内部的协调逻辑。本文仅建立实体类模型，用于说明核心数据的结构与关系，为第 \ref{ch:design} 章的数据结构设计与第 \ref{ch:test} 章的数据构造提供依据。
+
+\section{协同编辑一致性算法}\label{sec:consistency}
+
+\subsection{操作变换}
+
+操作变换的核心是把并发操作表达为“位置＋内容”的变换，并在不同副本上按不同顺序应用时，通过变换函数修正位置，使最终结果一致\cite{ellis1989}。以两个副本并发插入为例：副本 A 在位置 2 插入字符 X，副本 B 在位置 5 插入字符 Y；若服务端定序为 A 先 B 后，则 B 的操作在应用到已含 X 的文本时，位置需由 5 变换为 6，否则 Y 会被插入到错误位置。变换示意如图 \ref{fig:ot} 所示。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      op/.style={draw, rounded corners=1pt, font=\zihao{-5}, minimum height=6mm, inner sep=3pt, fill=black!4},
+      lab/.style={font=\zihao{-5}, anchor=east},
+      ar/.style={-{Latex[length=1.5mm]}, semithick}
+    ]
+    \node[lab] at (0,3.0) {副本 A};
+    \node[lab] at (0,1.5) {服务端};
+    \node[lab] at (0,0.0) {副本 B};
+    \draw[gray!50] (0.2,3.0) -- (13.2,3.0);
+    \draw[gray!50] (0.2,1.5) -- (13.2,1.5);
+    \draw[gray!50] (0.2,0.0) -- (13.2,0.0);
+    \node[op] (a1) at (3.2,3.0) {在位置 2 插入 X};
+    \node[op] (b1) at (3.2,0.0) {在位置 5 插入 Y};
+    \node[op] (s1) at (7.6,1.5) {定序：A 先，B 后};
+    \node[op] (b2) at (11.0,0.0) {变换后：位置 6 插入 Y};
+    \draw[ar] (a1.east) -- ++(1.2,0) |- (s1.west);
+    \draw[ar] (b1.east) -- ++(1.2,0) |- (s1.west);
+    \draw[ar] (s1.south) -- (7.6,0.62) -| (b2.north);
+  \end{tikzpicture}
+  \caption{并发插入的操作变换示意}
+  \label{fig:ot}
+\end{figure}
+
+OT 的收敛性依赖变换函数满足交换性条件，即对任意两个并发操作，先应用 A 再变换 B 与先应用 B 再变换 A，所得结果相同。工程实现中还需处理操作历史压缩与意图保持问题，这两点在长会话、多副本场景下会显著影响实现复杂度\cite{sun1998}。
+
+\subsection{无冲突复制数据类型}
+
+CRDT 从数据结构层面保证收敛，要求合并操作满足交换律、结合律与幂等性\cite{shapiro2011}。状态型 CRDT 通过单调增长的格结构与合并函数保证最终一致；操作型 CRDT 通过可交换的操作集合保证一致。序列型 CRDT 为每个字符分配全局唯一且可比较的标识符，插入时在相邻标识符之间生成新标识，从而避免位置漂移。
+
+CRDT 的优势在于离线编辑与去中心化同步，代价在于标识符元数据随编辑量线性增长。对一份十万字的合同文档，序列 CRDT 的标识符开销可达正文的数十个百分点，加载时需完整解析元数据，这与第 \ref{ch:req} 节设定的加载时延指标直接冲突。两种算法的对比如表 \ref{tab:otcrdt}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{OT 与 CRDT 的对比}
+  \label{tab:otcrdt}
+  \tabfont
+  \begin{tabular}{C{2.2cm} L{4.6cm} L{5.6cm}}
+    \toprule
+    \textbf{维度} & \textbf{操作变换（OT）} & \textbf{无冲突复制数据类型（CRDT）} \\
+    \midrule
+    收敛保证 & 依赖变换函数正确性与服务端定序 & 内建于数据结构，任意合并顺序均收敛 \\
+    \addlinespace
+    离线能力 & 弱，需服务端确定全序 & 强，支持本地编辑后异步合并 \\
+    \addlinespace
+    元数据开销 & 与操作历史长度相关，可压缩 & 与编辑量线性相关，长文档开销显著 \\
+    \addlinespace
+    实现复杂度 & 变换函数需覆盖全部操作类型组合 & 数据类型设计复杂，但合并逻辑简单 \\
+    \addlinespace
+    适用场景 & 在线实时协同为主的场景 & 弱网、离线、点对点协同场景 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+本文在需求层面不指定具体算法，而是把收敛性、同步时延与元数据占比拆为三项独立约束，允许实现按文档规模分档选择：短文档采用操作型 CRDT 以支持离线，长文档采用 OT 以控制元数据开销。
+
+\section{黑盒软件测试理论}\label{sec:testing}
+
+\subsection{设计方法}
+
+黑盒测试只依据需求与接口描述设计用例，不关注内部实现。本文使用三类方法。等价类划分把输入域划分为有效等价类与无效等价类，每类取一个代表值，用于覆盖输入合法性判断；边界值分析针对等价类的边界取值，取上点、下点与内点，用于暴露比较运算符与容量上限的缺陷；场景法以基本流为骨架，逐一插入备选流与异常流，用于验证跨步骤的业务正确性\cite{myers2011}。
+
+三类方法在本文中的分工是：等价类与边界值承担单点校验类用例，场景法承担跨模块流程类用例。对文件体积、行数、并发数、密码长度等存在明确阈值的需求，一律补充边界用例；对跨组件联动、权限变更、链接失效等涉及状态迁移的需求，一律使用场景法。
+
+\subsection{测试等级、类别与通过准则}
+
+测试等级分为单元测试、集成测试、系统测试与验收测试。本文研究对象为完整的软件套件，测试在系统级执行，验证需求规格说明中定义的外部可观测行为，不涉及内部单元的白盒覆盖。用例类别分为正向功能、负面异常与边界值三类，前两类合计覆盖全部核心用例，第三类专门针对阈值。
+
+通过准则按可验证性分为三种形式：其一是状态判定，界面元素或数据状态达到规约描述的结果即为通过；其二是数值判定，响应时间、文件体积、并发数等指标落在阈值区间内即为通过；其三是文案判定，错误提示的文本须与需求逐字一致，避免“提示不明确”类缺陷被漏检。
+
+\subsection{双向追踪矩阵}
+
+追踪矩阵把需求、用例、测试用例与验收准则四层对象建立映射。正向追踪从需求出发，检查每条需求是否都有用例承载、都有测试用例验证；反向追踪从测试用例出发，检查每条用例是否都能回指到具体需求，避免设计出与需求无关的用例。覆盖率定义为被至少一条测试用例覆盖的需求条目数占需求条目总数的比例，本文以 100\% 为目标，并要求每条需求至少被一条正向用例与一条负面或边界用例覆盖。

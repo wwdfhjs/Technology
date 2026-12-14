@@ -1,0 +1,216 @@
+% !TEX program = xelatex
+% ============================================================
+%  重庆邮电大学本科毕业设计（论文）
+%  题目：面向多组件协同的 Office 综合办公软件套件需求建模与测试研究
+%  编译：xelatex 两遍（生成目录、插图清单、附表清单）
+% ============================================================
+\documentclass[UTF8, zihao=-4, a4paper, oneside]{ctexrep}
+
+% ---------- 1. 页面与字体 ----------
+\usepackage[top=2.54cm, bottom=2.54cm, left=3.0cm, right=3.0cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Courier New}
+% 圈码等符号归入中文字体，避免 Times New Roman 缺字
+\xeCJKDeclareCharClass{CJK}{"2460 -> "24FF}
+\xeCJKDeclareCharClass{CJK}{"2103, "2109, "2116}
+\usepackage{setspace}
+\onehalfspacing
+\emergencystretch=2em
+\hyphenpenalty=500
+\setlength{\parskip}{0pt}
+
+% ---------- 2. 图表 ----------
+\usepackage{graphicx}
+\usepackage{eso-pic}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{caption}
+\DeclareCaptionFont{kai}{\kaishu}
+\captionsetup{font={small,kai}, labelsep=quad}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+
+% ---------- 3. 页眉页脚 ----------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\kaishu\zihao{5} 重庆邮电大学本科毕业设计（论文）}
+\fancyfoot[C]{\zihao{-5}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyhead[C]{\kaishu\zihao{5} 重庆邮电大学本科毕业设计（论文）}%
+  \fancyfoot[C]{\zihao{-5}\thepage}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+}
+
+% ---------- 4. 标题层级 ----------
+\ctexset{
+  chapter/name={第,章},
+  chapter/number=\arabic{chapter},
+  chapter/format={\heiti\zihao{3}\centering},
+  chapter/beforeskip={6pt},
+  chapter/afterskip={20pt},
+  section/format={\heiti\zihao{4}\raggedright},
+  section/beforeskip={14pt},
+  section/afterskip={8pt},
+  subsection/format={\heiti\zihao{-4}\raggedright},
+  subsection/beforeskip={10pt},
+  subsection/afterskip={6pt},
+  subsubsection/format={\heiti\zihao{-4}\raggedright},
+  subsubsection/beforeskip={8pt},
+  subsubsection/afterskip={4pt},
+}
+
+% ---------- 5. 编号与目录 ----------
+\usepackage{amsmath}
+\usepackage{amssymb}
+\numberwithin{figure}{chapter}
+\numberwithin{table}{chapter}
+\numberwithin{equation}{chapter}
+\renewcommand{\thefigure}{\thechapter-\arabic{figure}}
+\renewcommand{\thetable}{\thechapter-\arabic{table}}
+\renewcommand{\theequation}{\thechapter-\arabic{equation}}
+\renewcommand{\contentsname}{目\quad 录}
+\renewcommand{\listfigurename}{插图清单}
+\renewcommand{\listtablename}{附表清单}
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+
+% 目录中章条目补齐点线，与节条目一致
+\usepackage{tocloft}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+
+% ---------- 6. 绘图 ----------
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, shapes.misc, shapes.multipart, calc, fit, backgrounds, chains}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\pgfplotsset{
+  every axis/.append style={
+    font=\zihao{-5},
+    label style={font=\zihao{-5}},
+    tick label style={font=\zihao{-5}},
+    legend style={font=\zihao{-5}},
+  }
+}
+
+% ---------- 7. 其他 ----------
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=2em}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- 8. 常用自定义 ----------
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\tabfont}{\zihao{-5}}
+\newcommand{\fignote}[1]{\par\vspace{-2pt}{\zihao{-5}\songti #1\par}}
+\newcommand{\keywordsen}[1]{\noindent{\bfseries\zihao{-4}Keywords}\quad #1}
+
+\begin{document}
+
+% ============================================================
+%  封面
+% ============================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \AddToShipoutPictureBG*{%
+    \AtPageCenter{\makebox(0,0){\includegraphics[width=0.78\paperwidth]{封面_校名水印.png}}}%
+  }
+  \begin{flushright}
+    \songti\zihao{-4}
+    \begin{tabular}{ll}
+      文档编号： & CQUPT-THESIS-2026-OFFICE \\
+      成\qquad 绩： & \underline{\hspace{3cm}} \\
+      教师签名： & \underline{\hspace{3cm}} \\
+    \end{tabular}
+  \end{flushright}
+
+  \vspace{0.6cm}
+  \begin{center}
+    \includegraphics[width=0.62\textwidth]{封面_校名红字.png}
+
+    \vspace{0.9cm}
+    {\heiti\zihao{2} 本科毕业设计（论文）}
+
+    \vspace{0.6cm}
+    {\heiti\zihao{-1} 面向多组件协同的 Office 综合办公\\软件套件需求建模与测试研究}
+  \end{center}
+
+  \vspace{1.1cm}
+  \begin{center}
+    \songti\zihao{4}
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{rc}
+      \textbf{学年学期：} & \underline{\makebox[7.2cm][c]{2026--2027 学年秋学期}} \\
+      \textbf{课程名称：} & \underline{\makebox[7.2cm][c]{技术文档写作}} \\
+      \textbf{学生学院：} & \underline{\makebox[7.2cm][c]{计算机科学与技术学院}} \\
+      \textbf{专业班级：} & \underline{\makebox[7.2cm][c]{软件工程 Z1312603 班}} \\
+      \textbf{学生学号：} & \underline{\makebox[7.2cm][c]{2026220168}} \\
+      \textbf{学生姓名：} & \underline{\makebox[7.2cm][c]{贺康华}} \\
+      \textbf{指导教师：} & \underline{\makebox[7.2cm][c]{蒋牧}} \\
+      \textbf{完成日期：} & \underline{\makebox[7.2cm][c]{2026 年 12 月 14 日}} \\
+    \end{tabular}
+  \end{center}
+
+  \vfill
+  \begin{center}
+    {\songti\zihao{4}\textbf{重庆邮电大学教务处制}}
+  \end{center}
+\end{titlepage}
+
+% ============================================================
+%  原创性声明
+% ============================================================
+\newpage
+\thispagestyle{plain}
+\begin{center}
+  {\heiti\zihao{3} 重庆邮电大学本科毕业设计（论文）原创性声明}
+\end{center}
+\vspace{0.6cm}
+
+\songti\zihao{-4}
+本人郑重声明：所呈交的毕业设计（论文），是本人在指导教师的指导下，独立进行研究工作所取得的成果。除文中已经注明引用的内容外，本论文不包含任何其他个人或集体已经发表或撰写过的作品成果。对本文的研究做出重要贡献的个人和集体，均已在文中以明确方式标明。本人完全意识到本声明的法律结果由本人承担。
+
+\vspace{0.5cm}
+本人同意学校保留并向国家有关部门或机构送交论文的复印件和电子版，允许论文被查阅和借阅。
+
+\vspace{1.6cm}
+\begin{flushright}
+  \songti\zihao{-4}
+  作者签名：\underline{\hspace{3.6cm}}\\[0.8cm]
+  日\qquad 期：\underline{\hspace{3.6cm}}
+\end{flushright}
+
+% ============================================================
+%  前置部分：摘要、目录、清单（罗马数字页码）
+% ============================================================
+\newpage
+\pagenumbering{Roman}
+
+\input{front_abstract}
+
+% ============================================================
+%  正文
+% ============================================================
+\newpage
+\pagenumbering{arabic}
+
+\input{ch01_intro}
+\input{ch02_theory}
+\input{ch03_requirements}
+\input{ch04_design}
+\input{ch05_testing}
+\input{ch06_conclusion}
+
+\input{back_matter}
+
+\end{document}

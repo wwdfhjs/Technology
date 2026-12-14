@@ -1,0 +1,444 @@
+\chapter{系统需求分析与面向对象建模}\label{ch:req}
+
+\section{系统总体架构与功能模块划分}\label{sec:arch}
+
+本文将 Office 综合办公软件套件界定为一个黑盒系统：系统对外表现为“一份文档在多端、多人、多组件之间保持一致”的能力，内部如何拆分服务、采用何种算法不在需求范围内。依据第 \ref{sec:problem} 节归纳的三类问题，系统功能划分为四个模块，其层级结构如图 \ref{fig:wbs} 所示。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      every node/.style={font=\zihao{-5}, align=center},
+      root/.style={draw, fill=black!12, minimum width=4.6cm, minimum height=0.75cm, inner sep=2pt},
+      mod/.style={draw, fill=black!6, text width=3.0cm, minimum height=1.35cm, inner sep=2pt},
+      leaf/.style={draw, text width=2.9cm, minimum height=0.8cm, inner sep=2pt, fill=white},
+      ln/.style={semithick}
+    ]
+    \node[root] (r) at (0,0) {Office 综合办公软件套件};
+    \node[mod] (m1) at (-5.1,-1.9) {公共基础\\与云端协同};
+    \node[mod] (m2) at (-1.7,-1.9) {Word\\文字处理};
+    \node[mod] (m3) at (1.7,-1.9) {Excel\\电子表格};
+    \node[mod] (m4) at (5.1,-1.9) {PowerPoint\\演示与联动};
+
+    \node[leaf] (l11) at (-5.1,-3.5) {多格式创建与导出};
+    \node[leaf] (l12) at (-5.1,-4.4) {60 s 自动保存与版本回溯};
+    \node[leaf] (l13) at (-5.1,-5.3) {权限分级共享与口令保护};
+    \node[leaf] (l21) at (-1.7,-3.5) {富文本与多级标题样式};
+    \node[leaf] (l22) at (-1.7,-4.4) {自动目录提取与更新};
+    \node[leaf] (l23) at (-1.7,-5.3) {修订模式与批注协同};
+    \node[leaf] (l31) at (1.7,-3.5) {公式与内置函数计算};
+    \node[leaf] (l32) at (1.7,-4.4) {多条件筛选与排序};
+    \node[leaf] (l33) at (1.7,-5.3) {数据透视表与图表生成};
+    \node[leaf] (l41) at (5.1,-3.5) {母版与版式设计};
+    \node[leaf] (l42) at (5.1,-4.4) {切换与对象动画时序};
+    \node[leaf] (l43) at (5.1,-5.3) {跨组件动态图表与放映};
+
+    \draw[ln] (r.south) -- ++(0,-0.35) -| (m1.north);
+    \draw[ln] (r.south) -- ++(0,-0.35) -| (m2.north);
+    \draw[ln] (r.south) -- ++(0,-0.35) -| (m3.north);
+    \draw[ln] (r.south) -- ++(0,-0.35) -| (m4.north);
+    \foreach \mx/\a/\b/\c in {-5.1/l11/l12/l13, -1.7/l21/l22/l23, 1.7/l31/l32/l33, 5.1/l41/l42/l43}{
+      \draw[ln] (\mx,-2.58) -- (\mx-1.72,-2.58) -- (\mx-1.72,-5.3);
+      \draw[ln] (\mx-1.72,-3.5) -- (\a.west);
+      \draw[ln] (\mx-1.72,-4.4) -- (\b.west);
+      \draw[ln] (\mx-1.72,-5.3) -- (\c.west);
+    }
+  \end{tikzpicture}
+  \caption{系统功能结构图}
+  \label{fig:wbs}
+\end{figure}
+
+\textbf{公共基础与云端协同模块}承担套件的底座职责，负责文件的创建、打开与导出，负责编辑过程中的定时保存与版本管理，负责文档的共享与访问控制。该模块不提供具体的排版能力，其价值的衡量标准是“在任意组件中编辑的内容，都能被完整、及时、可控地保存与分发”。
+
+\textbf{Word 文字处理模块}面向长文档场景，核心是样式体系与审阅流程。样式体系要求多级标题、正文、图表题注共享一套样式定义，并在样式变更时同步影响全文；审阅流程要求修订与批注可追溯、可按参与者过滤、可按版本比对。
+
+\textbf{Excel 电子表格模块}面向计算与统计场景，核心是公式依赖的正确求值与大数据量下的响应速度。模块须在单元格值变更后仅重算受影响的子图，而非全量重算。
+
+\textbf{PowerPoint 演示与联动模块}面向汇报场景，核心是版式一致性与数据时效性。前者由母版与版式继承保证，后者由跨组件动态链接保证：演示文稿中的图表引用电子表格的数据区域，源数据变更后可刷新，源文件不可达时降级为静态快照并给出明确提示。
+
+\section{角色识别与总体用例模型}\label{sec:usecase}
+
+\subsection{参与者识别}
+
+参与者是与系统交互的外部实体。依据使用频度、任务性质与计算机素养，本文将参与者划分为 4 类，见表 \ref{tab:actor}。划分依据是“任务目标不同导致对同一功能的行为约束不同”：编辑者关心输入效率，审阅者关心不破坏原文的表达方式，分析员关心数据规模与计算准确性，汇报者关心版式一致与放映稳定。四类参与者并非互斥，同一自然人可在不同任务中切换角色。
+
+\begin{table}[htbp]
+  \centering
+  \caption{参与者及其职责}
+  \label{tab:actor}
+  \tabfont
+  \begin{tabular}{C{2.6cm} L{5.4cm} L{5.0cm}}
+    \toprule
+    \textbf{参与者} & \textbf{主要任务} & \textbf{对系统的关键约束} \\
+    \midrule
+    普通办公用户 & 撰写报告、整理台账、制作周报 & 输入响应及时，自动保存不打断编辑 \\
+    \addlinespace
+    审阅者 & 提出修改建议、核准修订、批注 & 不改变正文前提下表达意见，意见可追溯 \\
+    \addlinespace
+    数据分析员 & 维护公式、透视统计、图表呈现 & 大数据量下计算结果准确、重算可预期 \\
+    \addlinespace
+    演示汇报者 & 编排演示、现场放映 & 版式统一、翻页即时、数据与源一致 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{功能需求条目}
+
+功能需求采用“系统必须……”的确定性句式逐条编号，条目结构与 GB/T 9385 对需求规格说明的建议保持一致\cite{gb9385}，编号规则为“FR-模块缩写-序号”，模块缩写取 COM、WRD、XLS、PPT。12 条功能需求及其优先级、承载用例见表 \ref{tab:fr}。优先级依据用户价值与实现依赖确定：被其他需求依赖的基础能力定为高，仅在特定场景使用的呈现能力定为中或低。
+
+\begin{longtable}{C{2.4cm} L{7.4cm} C{1.2cm} C{1.8cm}}
+  \caption{功能需求条目清单}\label{tab:fr}\\
+  \toprule
+  \textbf{需求编号} & \textbf{需求名称与要点} & \textbf{优先级} & \textbf{承载用例} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{需求编号} & \textbf{需求名称与要点} & \textbf{优先级} & \textbf{承载用例} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  FR-COM-01 & 系统必须支持字处理、电子表格、演示文稿三类文档的创建、打开与导出，导出格式与 OOXML 一致 & 高 & UC001 \\
+  \addlinespace
+  FR-COM-02 & 系统必须在编辑状态下每 60 s 自动保存一次，并保留最近 100 个版本供回溯 & 高 & UC001 \\
+  \addlinespace
+  FR-COM-03 & 系统必须支持文档级与段落级两种共享权限，并允许设置不低于 8 位的访问口令 & 中 & UC001、UC003 \\
+  \addlinespace
+  FR-WRD-01 & 系统必须提供不少于 9 级标题样式，样式变更须同步影响引用该样式的全部段落 & 高 & UC002 \\
+  \addlinespace
+  FR-WRD-02 & 系统必须依据标题样式自动提取目录，正文变更后目录可一键更新至三级标题 & 中 & UC002 \\
+  \addlinespace
+  FR-WRD-03 & 系统必须支持修订模式记录插入、删除与格式变更，并支持按参与者筛选批注 & 高 & UC003 \\
+  \addlinespace
+  FR-XLS-01 & 系统必须支持算术、逻辑、查找与统计类内置函数，公式结果须与手工计算的误差不超过 $10^{-9}$ & 高 & UC004 \\
+  \addlinespace
+  FR-XLS-02 & 系统必须支持按不少于 3 个条件组合的筛选与多关键字排序 & 中 & UC004 \\
+  \addlinespace
+  FR-XLS-03 & 系统必须支持基于选定数据区域生成数据透视表与柱形、折线、饼图三类图表 & 高 & UC005 \\
+  \addlinespace
+  FR-PPT-01 & 系统必须提供母版与版式两级模板，母版修改须同步影响引用该母版的全部页面 & 中 & UC006 \\
+  \addlinespace
+  FR-PPT-02 & 系统必须支持不少于 12 种页面切换效果，并允许为页面对象设置进入、强调、退出三类动画的先后次序 & 低 & UC006 \\
+  \addlinespace
+  FR-PPT-03 & 系统必须支持将电子表格数据区域以链接方式嵌入幻灯片，源数据变更后可刷新，并在放映时支持双屏演示者视图 & 高 & UC007 \\
+\end{longtable}
+
+\subsection{系统总体用例图}
+
+7 个核心用例及其关系如图 \ref{fig:usecase} 所示。用例之间的关系按语义确定：UC001 是被多处复用的基础能力，故被 UC002 包含；UC003 在 UC002 的排版流程之上追加审阅行为，故对 UC002 构成扩展；UC005 必须先完成计算才能统计，故包含 UC004；UC007 同时依赖统计结果与版式，故包含 UC005 与 UC006。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      every node/.style={font=\zihao{-5}},
+      uc/.style={draw, ellipse, text width=2.30cm, minimum height=1.05cm, align=center, inner sep=1pt},
+      lbl/.style={font=\zihao{-5}, fill=white, inner sep=1pt},
+      alab/.style={font=\zihao{6}, align=center},
+      actor/.pic={
+        \draw[thick] (0,0.30) circle (0.10);
+        \draw[thick] (0,0.20) -- (0,-0.10);
+        \draw[thick] (-0.16,0.08) -- (0.16,0.08);
+        \draw[thick] (0,-0.10) -- (-0.13,-0.38);
+        \draw[thick] (0,-0.10) -- (0.13,-0.38);
+      },
+      as/.style={semithick},
+      inc/.style={-{Latex[length=1.4mm]}, dashed, semithick}
+    ]
+    \draw[thick] (-5.9,-3.5) rectangle (5.9,5.2);
+    \node[anchor=south, font=\heiti\zihao{-5}] at (0,5.2) {Office 综合办公软件套件};
+
+    \node[uc] (u1) at (-3.9,4.2) {UC001\\创建与云端协同保存};
+    \node[uc] (u2) at (-3.9,2.4) {UC002\\长文档样式排版与自动目录};
+    \node[uc] (u3) at (-3.9,0.6) {UC003\\修订模式与批注审阅};
+    \node[uc] (u4) at (0,4.2) {UC004\\公式计算与大数据量重算};
+    \node[uc] (u5) at (0,2.4) {UC005\\数据透视与图表生成};
+    \node[uc] (u6) at (3.9,1.8) {UC006\\母版设计与动画编排};
+    \node[uc, text width=4.4cm] (u7) at (0,-2.3) {UC007\\跨组件动态图表嵌入与双屏放映};
+
+    \pic (a1) at (-6.55,3.9) {actor};
+    \node[alab] at (-6.72,2.70) {普通办公\\用户};
+    \pic (a2) at (-6.55,0.9) {actor};
+    \node[alab] at (-6.72,-0.30) {审阅者};
+    \pic (a3) at (6.55,3.9) {actor};
+    \node[alab] at (6.72,2.70) {数据分析员};
+    \pic (a4) at (6.55,-2.45) {actor};
+    \node[alab] at (6.72,-3.23) {演示汇报者};
+
+    \draw[as] (-6.20,4.0) -- (u1.west);
+    \draw[as] (-6.20,3.62) -- (u2.west);
+    \draw[as] (-6.20,1.0) -- (u3.west);
+    \draw[as] (6.20,4.0) -- (u4.east);
+    \draw[as] (6.20,3.62) -- (u5.east);
+    \draw[as] (6.16,-2.06) -- (u6.east);
+    \draw[as] (5.95,-2.42) -- (u7.east);
+
+    \draw[inc] (u2.north) -- node[lbl, right=1pt]{<<include>>} (u1.south);
+    \draw[inc] (u3.north) -- node[lbl, right=1pt]{<<extend>>} (u2.south);
+    \draw[inc] (u5.north) -- node[lbl, right=1pt]{<<include>>} (u4.south);
+    \draw[inc] (u7.north) -- node[lbl, right=1pt, pos=0.62]{<<include>>} (u5.south);
+    \draw[inc] (u7.east) -| node[lbl, right=1pt, pos=0.45]{<<include>>} (u6.south);
+  \end{tikzpicture}
+  \caption{系统总体用例图}
+  \label{fig:usecase}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{核心用例清单及其追踪关系}
+  \label{tab:uc}
+  \tabfont
+  \begin{tabular}{C{1.4cm} L{5.6cm} C{1.9cm} L{2.4cm} C{1.5cm}}
+    \toprule
+    \textbf{用例编号} & \textbf{用例名称} & \textbf{主参与者} & \textbf{承载需求} & \textbf{测试用例} \\
+    \midrule
+    UC001 & 创建与云端协同保存 & 普通办公用户 & FR-COM-01～03 & TC-001～003 \\
+    \addlinespace
+    UC002 & 长文档样式排版与自动目录 & 普通办公用户 & FR-WRD-01～02 & TC-004～006 \\
+    \addlinespace
+    UC003 & 修订模式与批注审阅 & 审阅者 & FR-WRD-03 & TC-007～008 \\
+    \addlinespace
+    UC004 & 公式计算与大数据量重算 & 数据分析员 & FR-XLS-01～02 & TC-009～010 \\
+    \addlinespace
+    UC005 & 数据透视与图表生成 & 数据分析员 & FR-XLS-03 & TC-011～012 \\
+    \addlinespace
+    UC006 & 母版设计与动画编排 & 演示汇报者 & FR-PPT-01～02 & TC-013～014 \\
+    \addlinespace
+    UC007 & 跨组件动态图表嵌入与双屏放映 & 演示汇报者 & FR-PPT-03 & TC-015～016 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{核心业务动态流程建模}\label{sec:activity}
+
+7 个用例中，UC003 与 UC007 的流程涉及跨角色协作与多条备选路径，故补充用例规约与泳道活动图，其余用例以规约表形式记录。
+
+\subsection{修订与批注审阅流程}
+
+UC003 的规约见表 \ref{tab:uc003}。该用例的关键在于“审阅者的修改不直接落到正文”，因此规约把“生成修订记录”与“接受修订”拆为两个基本步骤，并在异常流中约定并发接受同一修订时的处理方式。
+
+\begin{table}[htbp]
+  \centering
+  \caption{UC003 用例规约}
+  \label{tab:uc003}
+  \tabfont
+  \begin{tabular}{L{2.6cm} L{11.4cm}}
+    \toprule
+    \textbf{项目} & \textbf{内容} \\
+    \midrule
+    用例编号 & UC003 \\
+    用例名称 & 修订模式与批注审阅 \\
+    参与者 & 审阅者（主）、普通办公用户（次） \\
+    前置条件 & 文档已打开且当前账号具有“可批注”及以上权限，文档未处于只读锁定状态 \\
+    后置条件 & 修订记录与批注写入 \texttt{comments.xml} 与修订集合，文档版本号加 1 \\
+    基本流 & ①审阅者开启修订模式；②选中文本并插入、删除或修改格式；③系统生成一条修订记录并广播至协同端；④审阅者对段落添加批注；⑤文档所有者逐条接受或拒绝 \\
+    备选流 & A1 审阅者仅添加批注不修改正文，跳过步骤②③；A2 所有者批量接受同一参与者的全部修订 \\
+    异常流 & E1 两名所有者同时接受同一条修订：后提交方收到“修订已处理”提示，本地操作回滚；E2 权限在审阅中被降为只读：当前编辑操作完成落盘后禁止新建修订 \\
+    非功能要求 & 修订记录广播时延 $\le 500$ ms；批注内容须保留作者与时间戳，回溯后仍可定位 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+图 \ref{fig:uc003} 以泳道活动图给出该用例的执行过程。三条泳道分别对应审阅者、系统与文档所有者，泳道的划分依据是“活动由谁发起、由谁承担结果”。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      every node/.style={font=\zihao{-5}},
+      act/.style={draw, rounded corners=2pt, text width=2.6cm, minimum height=0.9cm, align=center, fill=white, inner sep=2pt},
+      dec/.style={draw, diamond, aspect=2.1, text width=1.5cm, align=center, fill=white, inner sep=1pt},
+      ar/.style={-{Latex[length=1.5mm]}, semithick},
+      lab/.style={font=\zihao{-5}}
+    ]
+    % 泳道
+    \draw (0,3.6) rectangle (14.9,5.0);
+    \draw (0,1.8) rectangle (14.9,3.6);
+    \draw (0,0) rectangle (14.9,1.8);
+    \node[anchor=west, font=\heiti\zihao{-5}] at (0.1,4.82) {审阅者};
+    \node[anchor=west, font=\heiti\zihao{-5}] at (0.1,3.42) {系统};
+    \node[anchor=west, font=\heiti\zihao{-5}] at (0.1,1.62) {文档所有者};
+
+    \node[circle, fill, minimum size=4.5pt, inner sep=0] (st) at (0.6,4.3) {};
+    \node[act] (a1) at (2.3,4.3) {开启修订模式};
+    \node[act] (a2) at (4.9,4.3) {选中文本并插入或删除};
+    \node[act] (a3) at (4.9,2.7) {生成修订记录并广播};
+    \node[dec] (d1) at (7.5,2.7) {是否接受};
+    \node[act] (a4) at (7.5,0.9) {接受修订并生成新版本};
+    \node[act] (a5) at (10.45,0.9) {保留原稿并留痕};
+    \node[act, text width=2.4cm] (a6) at (13.05,0.9) {写入版本并回溯归档};
+    \node[circle, draw, thick, minimum size=7pt, inner sep=0] (en) at (14.55,0.9) {};
+    \node[circle, fill, minimum size=3pt, inner sep=0] at (14.55,0.9) {};
+
+    \draw[ar] (st) -- (a1);
+    \draw[ar] (a1) -- (a2);
+    \draw[ar] (a2.south) -- (a3.north);
+    \draw[ar] (a3) -- (d1);
+    \draw[ar] (d1.south) -- node[right=1pt, lab]{是} (a4.north);
+    \draw[ar] (d1.east) -| node[pos=0.35, above, lab]{否} (a5.north);
+    \draw[ar] (a4.east) -- (a5.west);
+    \draw[ar] (a5.east) -- (a6.west);
+    \draw[ar] (a6.east) -- (en.west);
+  \end{tikzpicture}
+  \caption{UC003 修订与批注审阅泳道活动图}
+  \label{fig:uc003}
+\end{figure}
+
+\subsection{跨组件动态图表联动流程}
+
+UC007 是本文研究跨组件一致性的落脚点，其规约见表 \ref{tab:uc007}。该用例把“链接建立”“刷新触发”“失效降级”三件事写进规约，使“源数据变更后演示文稿能反映最新值”成为可测试的约定，而非使用者的经验。
+
+\begin{table}[htbp]
+  \centering
+  \caption{UC007 用例规约}
+  \label{tab:uc007}
+  \tabfont
+  \begin{tabular}{L{2.6cm} L{11.4cm}}
+    \toprule
+    \textbf{项目} & \textbf{内容} \\
+    \midrule
+    用例编号 & UC007 \\
+    用例名称 & 跨组件动态图表嵌入与双屏放映 \\
+    参与者 & 演示汇报者（主）、数据分析员（次） \\
+    前置条件 & 目标幻灯片已存在版式；源电子表格已保存；当前账号对源文件具有读取权限 \\
+    后置条件 & 幻灯片中生成图表对象，文档关系文件中登记一条指向源文件的外部关系；刷新状态写入链接元数据 \\
+    基本流 & ①在幻灯片中插入图表并选择“链接到数据”；②系统读取源区域并生成图表，记录源文件路径、区域范围与缓存值；③源表格数值变更并保存；④汇报者打开演示文稿或点击刷新；⑤系统比对缓存值与源值，检测到差异后重新读取并渲染；⑥进入放映，演示者视图显示备注与下一页预览 \\
+    备选流 & A1 放映过程中触发刷新，系统在切换页面的间隙完成渲染，不中断放映；A2 源文件被移动但仍在同一工作区，系统按资源标识重新定位并提示“链接已重新绑定” \\
+    异常流 & E1 源文件被删除或权限被收回：系统提示“源数据不可访问”，图表降级为缓存快照并置灰；E2 源区域被删除：保留图表结构，数值显示为上一条缓存值并标记失效 \\
+    非功能要求 & 刷新耗时 $\le 1.5$ s（源表 10 万行）；翻页响应 $< 200$ ms；降级提示文案须与需求逐字一致 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+图 \ref{fig:uc007} 给出该流程的泳道活动图。与 UC003 相比，该流程多出一个“数据源”泳道，用于区分“系统内部动作”与“外部依赖的响应”，这一区分使得失效路径可以被独立测试。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      every node/.style={font=\zihao{-5}},
+      act/.style={draw, rounded corners=2pt, text width=2.8cm, minimum height=0.9cm, align=center, fill=white, inner sep=2pt},
+      dec/.style={draw, diamond, aspect=2.0, text width=1.45cm, align=center, fill=white, inner sep=1pt},
+      ar/.style={-{Latex[length=1.5mm]}, semithick},
+      lab/.style={font=\zihao{-5}}
+    ]
+    \draw (0,3.6) rectangle (14.9,5.0);
+    \draw (0,1.8) rectangle (14.9,3.6);
+    \draw (0,0) rectangle (14.9,1.8);
+    \node[anchor=west, font=\heiti\zihao{-5}] at (0.1,4.82) {演示汇报者};
+    \node[anchor=west, font=\heiti\zihao{-5}] at (0.1,3.42) {系统};
+    \node[anchor=west, font=\heiti\zihao{-5}] at (0.1,1.62) {数据源（电子表格）};
+
+    \node[circle, fill, minimum size=4.5pt, inner sep=0] (st2) at (0.6,4.3) {};
+    \node[act] (b1) at (3.2,4.3) {插入图表并选择链接};
+    \node[act] (b2) at (3.2,2.5) {读取区域并登记外部关系};
+    \node[act] (b3) at (6.2,2.5) {检测缓存值与源值差异};
+    \node[act] (b4) at (6.2,0.9) {数值变更并保存};
+    \node[dec] (d2) at (9.0,2.5) {链接有效};
+    \node[act] (b6) at (12.2,2.5) {重新渲染并更新缓存};
+    \node[act] (b5) at (12.2,0.9) {降级为快照并提示};
+    \node[act] (b7) at (12.2,4.3) {放映并显示演示者视图};
+    \node[circle, draw, thick, minimum size=7pt, inner sep=0] (en2) at (14.4,4.3) {};
+    \node[circle, fill, minimum size=3pt, inner sep=0] at (14.4,4.3) {};
+    \node[circle, draw, thick, minimum size=7pt, inner sep=0] (en3) at (14.4,0.9) {};
+    \node[circle, fill, minimum size=3pt, inner sep=0] at (14.4,0.9) {};
+
+    \draw[ar] (st2) -- (b1);
+    \draw[ar] (b1.south) -- (b2.north);
+    \draw[ar] (b2) -- (b3);
+    \draw[ar] (b4.north) -- (b3.south);
+    \draw[ar] (b3) -- (d2);
+    \draw[ar] (d2.south) |- node[pos=0.30, left, lab]{否} (b5.west);
+    \draw[ar] (d2.east) -- node[above, lab, pos=0.35]{是} (b6.west);
+    \draw[ar] (b6.north) -- (b7.south);
+    \draw[ar] (b7.east) -- (en2.west);
+    \draw[ar] (b5.east) -- (en3.west);
+  \end{tikzpicture}
+  \caption{UC007 跨组件动态图表联动泳道活动图}
+  \label{fig:uc007}
+\end{figure}
+
+\section{系统领域分析类模型与核心数据结构}\label{sec:class}
+
+由图 \ref{fig:usecase} 的用例与表 \ref{tab:fr} 的需求条目，可抽象出四个实体类：Document 表示一份文档及其元数据，Revision 表示一条修订记录，Cell 表示电子表格中的一个单元格及其公式状态，Slide 表示演示文稿中的一个页面。四者的关系见图 \ref{fig:class}，属性的数据类型与约束见表 \ref{tab:entity}。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      every node/.style={font=\zihao{-5}},
+      cls/.style={draw, rectangle split, rectangle split parts=2, text width=3.4cm, align=left,
+                  inner sep=3pt, fill=white},
+      rel/.style={semithick},
+      lab/.style={font=\zihao{-5}, fill=white, inner sep=1pt}
+    ]
+    \node[cls] (doc) at (0,0) {Document
+      \nodepart{second}\footnotesize docId, title, format, ownerId, sizeBytes, versionNo, aclPolicy};
+    \node[cls] (rev) at (-4.6,-3.2) {Revision
+      \nodepart{second}\footnotesize revId, docId, authorId, anchor, changeType, before, after, ts};
+    \node[cls] (cell) at (4.6,-3.2) {Cell
+      \nodepart{second}\footnotesize sheetId, row, col, formula, cachedValue, depList};
+    \node[cls] (sld) at (0,-6.2) {Slide
+      \nodepart{second}\footnotesize slideId, deckId, layoutId, masterId, elements, timeline};
+    \draw[rel] (doc.south) -- node[lab, left]{\;1 : 0..*} (rev.north);
+    \draw[rel] (doc.south) -- node[lab, right]{1 : 0..*} (cell.north);
+    \draw[rel] (doc.south) -- node[lab, right]{1 : 0..*} (sld.north);
+    \draw[rel, dashed] (sld.east) -- (7.0,-6.2) -- (7.0,-3.2)
+      node[pos=0.45, right=1pt, lab]{链接 0..1} -- (cell.east);
+  \end{tikzpicture}
+  \caption{系统分析类图}
+  \label{fig:class}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{核心实体属性与约束}
+  \label{tab:entity}
+  \tabfont
+  \begin{tabular}{C{1.9cm} L{5.0cm} L{4.4cm}}
+    \toprule
+    \textbf{实体} & \textbf{主要属性} & \textbf{关键约束} \\
+    \midrule
+    Document & docId、title、format、ownerId、sizeBytes、versionNo、aclPolicy & docId 全局唯一；sizeBytes $\le 500$ MB；versionNo 单调递增 \\
+    \addlinespace
+    Revision & revId、docId、authorId、anchor、changeType、before、after、ts & anchor 指向字符区间；同一条修订仅可被接受或拒绝一次 \\
+    \addlinespace
+    Cell & sheetId、row、col、formula、cachedValue、depList & (sheetId,row,col) 唯一；depList 构成有向无环图，禁止循环引用 \\
+    \addlinespace
+    Slide & slideId、deckId、layoutId、masterId、elements、timeline & layoutId 须存在于引用母版；timeline 内序号唯一 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+分析类模型的作用有二：其一，为第 \ref{ch:design} 章的存储设计与同步消息设计提供字段依据，例如 Document 的 versionNo 决定了增量同步的基线选取方式；其二，为第 \ref{ch:test} 章的数据构造提供依据，例如 Cell 的 depList 决定了大表重算用例中依赖链的构造方式。
+
+\section{非功能性需求与量化性能约束}\label{sec:nfr}
+
+非功能需求按“可测量”原则逐条量化，不以“快速”“稳定”等形容词表述。性能需求共 9 条，见表 \ref{tab:pr}；每条指标均给出测量条件与判定方式，以便与第 \ref{ch:test} 章的测试用例一一对应。
+
+\begin{table}[htbp]
+  \centering
+  \caption{量化性能需求条目}
+  \label{tab:pr}
+  \tabfont
+  \begin{tabular}{C{1.5cm} L{6.6cm} L{3.6cm} C{1.2cm}}
+    \toprule
+    \textbf{编号} & \textbf{指标与阈值} & \textbf{测量条件} & \textbf{关联准则} \\
+    \midrule
+    PR-01 & 单工作表容量 $\ge 1\,048\,576$ 行 $\times$ 16\,384 列 & 空白表插入至行列上限并保存 & AC-02 \\
+    \addlinespace
+    PR-02 & 单文档体积上限 $\ge 500$ MB & 连续插入图片至 500 MB 并保存成功 & AC-02 \\
+    \addlinespace
+    PR-03 & 单文档并发编辑用户数 $\ge 50$ & 50 个账号在同一段落交替输入 10 min & AC-05 \\
+    \addlinespace
+    PR-04 & 50 MB 文档首次打开耗时 $\le 3.0$ s & 冷启动，本地缓存为空，取 5 次均值 & AC-02 \\
+    \addlinespace
+    PR-05 & 10 万行工作表全量重算 $\le 2.0$ s，增量重算 $\le 0.3$ s & 修改单个被 200 个公式引用的单元格 & AC-02 \\
+    \addlinespace
+    PR-06 & 幻灯片翻页响应 $< 200$ ms & 128 页演示文稿连续翻页 100 次取 P95 & AC-02 \\
+    \addlinespace
+    PR-07 & 协同字符同步端到端时延 $\le 500$ ms & 50 并发下取 P95 时延 & AC-05 \\
+    \addlinespace
+    PR-08 & 版本回溯至指定版本 $\le 2.0$ s & 版本数 100，回溯至第 50 版 & AC-02 \\
+    \addlinespace
+    PR-09 & 跨组件链接刷新 $\le 1.5$ s & 源表 10 万行，链接区域 5\,000 行 & AC-02 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+除性能外，质量约束还包括三项。兼容性方面，系统须能打开由 ECMA-376 Transitional 与 Strict 两种模式写入的文档，打开后版式偏差不超过 2 pt；安全方面，口令采用加盐哈希存储，连续 5 次输入错误后锁定 60 s；可维护性方面，四个模块之间的调用须通过接口描述文件约定，单个模块的内部变更不得引起其他模块的接口变更。

@@ -1,0 +1,316 @@
+% ============================================================
+%  参考文献
+% ============================================================
+\clearpage
+{\zihao{-5}
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{参考文献}
+\setlength{\itemsep}{2pt}
+
+\bibitem{ecma376} ECMA International. Office Open XML File Formats: ECMA-376, 5th Edition[S]. Geneva: ECMA International, 2016.
+
+\bibitem{iso29500} ISO/IEC. Information technology---Document description and processing languages---Office Open XML File Formats---Part 1: Fundamentals and Markup Language Reference: ISO/IEC 29500-1:2016[S]. Geneva: ISO, 2016.
+
+\bibitem{ieee830} IEEE. IEEE Recommended Practice for Software Requirements Specifications: IEEE Std 830-1998[S]. New York: IEEE, 1998.
+
+\bibitem{iso25010} ISO/IEC. Systems and software engineering---Systems and software Quality Requirements and Evaluation (SQuaRE)---System and software quality models: ISO/IEC 25010:2011[S]. Geneva: ISO, 2011.
+
+\bibitem{gb8567} 全国信息技术标准化技术委员会. 计算机软件文档编制规范: GB/T 8567---2006[S]. 北京: 中国标准出版社, 2006.
+
+\bibitem{gb9385} 全国信息技术标准化技术委员会. 计算机软件需求规格说明规范: GB/T 9385---2008[S]. 北京: 中国标准出版社, 2008.
+
+\bibitem{ellis1989} ELLIS C A, GIBBS S J. Concurrency control in groupware systems[C]//Proceedings of the 1989 ACM SIGMOD International Conference on Management of Data. New York: ACM, 1989: 399-407.
+
+\bibitem{sun1998} SUN C, ELLIS C. Operational transformation in real-time group editors: issues, algorithms, and achievements[C]//Proceedings of the 1998 ACM Conference on Computer Supported Cooperative Work. New York: ACM, 1998: 59-68.
+
+\bibitem{shapiro2011} SHAPIRO M, PREGUICA N, BAQUERO C, et al. Conflict-free replicated data types[C]//Stabilization, Safety, and Security of Distributed Systems. Berlin: Springer, 2011: 386-400.
+
+\bibitem{uml251} Object Management Group. OMG Unified Modeling Language (OMG UML), Version 2.5.1[S]. Needham: Object Management Group, 2017.
+
+\bibitem{myers2011} MYERS G J, SANDLER C, BADGETT T. The Art of Software Testing[M]. 3rd ed. Hoboken: John Wiley \& Sons, 2011.
+
+\bibitem{beizer1990} BEIZER B. Software Testing Techniques[M]. 2nd ed. New York: Van Nostrand Reinhold, 1990.
+
+\bibitem{zhang2013} 张海藩, 牟永敏. 软件工程导论[M]. 6版. 北京: 清华大学出版社, 2013.
+
+\bibitem{shao2006} 邵维忠, 杨芙清. 面向对象的系统分析[M]. 2版. 北京: 清华大学出版社, 2006.
+
+\bibitem{sommerville2016} SOMMERVILLE I. Software Engineering[M]. 10th ed. Boston: Pearson, 2016.
+
+\bibitem{pressman2015} PRESSMAN R S, MAXIM B R. Software Engineering: A Practitioner's Approach[M]. 8th ed. New York: McGraw-Hill, 2015.
+
+\bibitem{gb7714} 全国信息与文献标准化技术委员会. 信息与文献 参考文献著录规则: GB/T 7714---2015[S]. 北京: 中国标准出版社, 2015.
+
+\bibitem{kleppmann2017} KLEPPMANN M. Designing Data-Intensive Applications[M]. Sebastopol: O'Reilly Media, 2017.
+
+\end{thebibliography}
+}
+
+% ============================================================
+%  附录 A
+% ============================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{附录 A\quad 核心数据结构定义}
+\setcounter{table}{0}
+\renewcommand{\thetable}{A-\arabic{table}}
+
+\begin{center}
+  {\heiti\zihao{3} 附录 A\quad 核心数据结构定义}
+\end{center}
+\vspace{0.3cm}
+
+本附录给出第 \ref{sec:class} 节四个核心实体的完整字段定义，供实现阶段参照。字段命名采用小驼峰，时间统一以毫秒时间戳存储，体积以字节为单位。
+
+\begin{table}[htbp]
+  \centering
+  \caption{Document 与 Revision 的字段定义}
+  \label{tab:a-doc}
+  \tabfont
+  \begin{tabular}{C{1.6cm} C{1.9cm} C{2.0cm} L{6.4cm}}
+    \toprule
+    \textbf{实体} & \textbf{字段} & \textbf{类型} & \textbf{约束与说明} \\
+    \midrule
+    Document & docId & 字符串(32) & 全局唯一，服务端生成 \\
+    \addlinespace
+    Document & title & 字符串(255) & 非空，允许重名 \\
+    \addlinespace
+    Document & format & 枚举 & docx、xlsx、pptx 三者之一 \\
+    \addlinespace
+    Document & ownerId & 字符串(32) & 所有者账号标识，不可为空 \\
+    \addlinespace
+    Document & sizeBytes & 整数(64) & $\le 524\,288\,000$ 字节 \\
+    \addlinespace
+    Document & versionNo & 整数(32) & 单调递增，每提交一次加 1 \\
+    \addlinespace
+    Document & aclPolicy & 枚举 & 私有、工作区、公开三级 \\
+    \addlinespace
+    Revision & revId & 字符串(32) & 全局唯一 \\
+    \addlinespace
+    Revision & docId & 字符串(32) & 外键，指向所属文档 \\
+    \addlinespace
+    Revision & authorId & 字符串(32) & 修订提出者 \\
+    \addlinespace
+    Revision & anchor & 结构体 & 起止字符偏移与所在段落锚点 \\
+    \addlinespace
+    Revision & changeType & 枚举 & insert、delete、format 三类 \\
+    \addlinespace
+    Revision & before / after & 字符串 & 变更前后的内容或格式快照 \\
+    \addlinespace
+    Revision & ts & 整数(64) & 毫秒时间戳，用于排序 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cell 与 Slide 的字段定义}
+  \label{tab:a-cell}
+  \tabfont
+  \begin{tabular}{C{1.6cm} C{1.9cm} C{2.0cm} L{6.4cm}}
+    \toprule
+    \textbf{实体} & \textbf{字段} & \textbf{类型} & \textbf{约束与说明} \\
+    \midrule
+    Cell & sheetId & 字符串(32) & 所属工作表标识 \\
+    \addlinespace
+    Cell & row & 整数(32) & 取值 1～1\,048\,576 \\
+    \addlinespace
+    Cell & col & 整数(16) & 取值 1～16\,384 \\
+    \addlinespace
+    Cell & formula & 字符串 & 逆波兰表达式缓存，非公式单元格为空 \\
+    \addlinespace
+    Cell & cachedValue & 数值或字符串 & 上一次求值结果，供降级显示 \\
+    \addlinespace
+    Cell & depList & 数组 & 引用单元格坐标集合，构成无环边 \\
+    \addlinespace
+    Slide & slideId & 字符串(32) & 所属演示文稿内唯一 \\
+    \addlinespace
+    Slide & deckId & 字符串(32) & 外键，指向演示文稿 \\
+    \addlinespace
+    Slide & layoutId & 字符串(32) & 须存在于引用母版之下 \\
+    \addlinespace
+    Slide & masterId & 字符串(32) & 母版标识，用于继承属性解析 \\
+    \addlinespace
+    Slide & elements & 数组 & 页面对象集合，含位置、层级与链接元数据 \\
+    \addlinespace
+    Slide & timeline & 数组 & 动画条目，序号唯一且单调 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ============================================================
+%  附录 B
+% ============================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{附录 B\quad 大模型辅助写作过程说明}
+\setcounter{table}{0}
+\renewcommand{\thetable}{B-\arabic{table}}
+
+\begin{center}
+  {\heiti\zihao{3} 附录 B\quad 大模型辅助写作过程说明}
+\end{center}
+\vspace{0.3cm}
+
+\noindent\textbf{1. 使用概况}
+
+本文写作中使用生成式人工智能工具的范围限定在结构校验、术语统一、图表脚本初稿与英文对译四类环节，不涉及研究数据、需求条目与结论的生成。所有进入正文的内容在使用前均与原始材料、讲义要求或编译结果做过核对。表 \ref{tab:b-tool} 汇总各环节的工具、用途与产出，未落到可核查产物的使用不列入。
+
+\begin{table}[htbp]
+  \centering
+  \caption{大模型使用的环节、工具与产出}
+  \label{tab:b-tool}
+  \tabfont
+  \begin{tabular}{C{2.0cm} C{1.9cm} L{5.3cm} L{3.9cm}}
+    \toprule
+    \textbf{环节} & \textbf{工具} & \textbf{用途} & \textbf{主要产出} \\
+    \midrule
+    大纲校准 & ChatGPT & 对照评分表检查六要素落点与字数配比 & 第 \ref{ch:intro} 章章次划分 \\
+    \addlinespace
+    术语统一 & ChatGPT & 统一“用例规约”“验收准则”等术语的英文对应 & 摘要英译术语表 \\
+    \addlinespace
+    图表脚本 & ChatGPT & 提供 TikZ 节点与箭头的代码骨架 & 13 幅图的主体结构 \\
+    \addlinespace
+    排版调试 & ChatGPT & 解释 ctex 类与宏包的报错信息 & 导言区配置与编译修复 \\
+    \addlinespace
+    语言润色 & ChatGPT & 长句拆分与冗余表述压缩 & 若干段落定稿 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{2. 关键交互记录}
+
+\textbf{记录一：摘要要素与字数配比的校准。}
+
+\emph{使用信息：}2026 年 12 月，ChatGPT，用于校核中文摘要的六要素落点。
+
+\emph{关键提示词：}“摘要要求 400–600 字，含六要素；请指出下面这段里哪一项要素被压缩了，并给出改写方案，不要增加新内容。”
+
+\emph{模型答复摘要：}模型指出“主要问题”与“研究内容”挤在同一句中，建议拆为两句，并把“验证结果表明”改为“验收准则与追踪结果表明”，理由是原文缺少实测对象。
+
+\emph{个人判断与修改：}采纳拆句建议，但未采纳模型给出的具体句式，改为按“问题—内容—方法—结果—结论”的顺序重排，并把四项研究内容用顿号并列，使读者一眼能数出四项。字数由 514 字（含标点）调整为 573 字（含标点）、472 个汉字，仍在区间内。
+
+\emph{核查过程：}用脚本切分句子并统计汉字数与含标点字符数，确认落在 400–600 之间；逐句核对六要素是否各有落点。
+
+\emph{交互链接：}本次交互未保存分享链接。
+
+\textbf{记录二：系统名称与“多模态”表述的取舍。}
+
+\emph{使用信息：}2026 年 12 月，ChatGPT，用于判断标题中“多模态协同”是否成立。
+
+\emph{关键提示词：}“标题写‘多模态协同’，但正文只讨论文字、表格、演示三类组件的数据联动，没有语音与图像理解，这个提法是否会被判定为不符？”
+
+\emph{模型答复摘要：}模型认为“多模态”在学术语境中通常指多种信息模态的联合处理，组件形态差异不等于模态差异，建议改为“多组件协同”。
+
+\emph{个人判断与修改：}采纳该判断，将中文标题与英文标题同步修改。此修改影响三处：封面、摘要标题、英文标题。
+
+\emph{核查过程：}回到评分表核对“正确性”与“无歧义性”两项要求，确认修改后标题与正文范围一致；检查全文是否仍残留“多模态”字样。
+
+\emph{交互链接：}本次交互未保存分享链接。
+
+\textbf{记录三：图表脚本的初稿与重绘。}
+
+\emph{使用信息：}2026 年 12 月，ChatGPT，用于生成 TikZ 图的代码骨架。
+
+\emph{关键提示词：}“画一张三段泳道的活动图，泳道分别是审阅者、系统、文档所有者，含一个判断分支，用 TikZ，节点文字用中文。”
+
+\emph{模型答复摘要：}返回了 node 与 edge 的基本写法，但泳道用矩形硬编码坐标，文字与边框存在重叠，分支标签位置也不对。
+
+\emph{个人判断与修改：}保留“先定泳道矩形、再放活动节点”的思路，逐个调整坐标与箭头走向，把判断分支的“是/否”标签移到线段中部；13 幅图的节点间距、字号与线宽按同一套参数统一。
+
+\emph{核查过程：}每幅图编译后检查节点是否重叠、箭头是否指向正确边界、图中文字是否与正文表述一致；对跨页表格改用 longtable 以避免断行错位。
+
+\emph{交互链接：}本次交互未保存分享链接。
+
+\textbf{记录四：编译报错的定位。}
+
+\emph{使用信息：}2026 年 12 月，ChatGPT，用于解释 XeLaTeX 的报错信息。
+
+\emph{关键提示词：}“报错是 ‘The key ctex/chapter/name is unknown’，文档类是 ctexart，为什么所有 chapter 级配置都失效？”
+
+\emph{模型答复摘要：}模型指出 ctexart 基于 article，本身没有章层级，因此章级键不存在；应改用 ctexrep，或改用 section 级配置。
+
+\emph{个人判断与修改：}采纳改用 ctexrep。同时发现原稿中 \texttt{caption} 宏包的 \texttt{kaishu} 字体键并不存在，改为先用 \texttt{DeclareCaptionFont} 注册再引用。
+
+\emph{核查过程：}逐项编译验证：先单独测试四个章级键是否可用，再整体编译至无错误；检查生成的目录、插图清单与附表清单条目数是否与正文一致。
+
+\emph{交互链接：}本次交互未保存分享链接。
+
+\noindent\textbf{3. 核查记录汇总}
+
+表 \ref{tab:b-check} 汇总关键事实的核验方式。凡未能回到原始材料确认的内容，一律不写入正文。
+
+\begin{table}[H]
+  \centering
+  \caption{关键事实与核查方式}
+  \label{tab:b-check}
+  \tabfont
+  \begin{tabular}{C{3.0cm} C{3.6cm} L{6.2cm}}
+    \toprule
+    \textbf{核查对象} & \textbf{核查渠道} & \textbf{核查内容与结论} \\
+    \midrule
+    格式规范条款 & ECMA-376 与 ISO/IEC 29500 原文 & 包、部件、关系的定义与部件命名一致 \\
+    \addlinespace
+    OT 与 CRDT & 两篇原始论文摘要与正文 & 收敛条件、离线能力与元数据开销的表述与原文一致 \\
+    \addlinespace
+    性能阈值 & 课程 SRS 文档设定 & 九条指标与 SRS、测试文档三处数值一致 \\
+    \addlinespace
+    用例与测试编号 & 追踪矩阵双向核对 & 7 个用例、16 条用例、6 项准则无孤立条目 \\
+    \addlinespace
+    排版参数 & 编译后逐页目视 & 页边距、字号、行距、图表题位置符合模板要求 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{4. 未采纳的建议}
+
+表 \ref{tab:b-reject} 列出模型提出但未进入正文的建议及理由，保留该表的目的在于说明模型输出始终处于待核状态，而非结论来源。
+
+\begin{table}[H]
+  \centering
+  \caption{未采纳的建议与理由}
+  \label{tab:b-reject}
+  \tabfont
+  \begin{tabular}{L{6.4cm} L{6.0cm}}
+    \toprule
+    \textbf{建议} & \textbf{未采纳的理由} \\
+    \midrule
+    把“性能基准测试”写成实测结论，并给出多轮压测曲线 & 研究对象为需求层面的定义，无真实产品可压测，写成实测会与“事实与假设分清”的要求冲突 \\
+    \addlinespace
+    增加“与 Office 365 的定量对比实验” & 无法获得对方内部数据，公开资料不足以支撑定量结论，只能做能力维度对比 \\
+    \addlinespace
+    将参与者扩展为 6 类并增加系统管理员 & 与管理类需求重复，且会使用例图连线交叉过多，降低可读性 \\
+    \addlinespace
+    用 CRDT 统一替换 OT，简化协同设计 & 长文档元数据开销与加载时延指标冲突，需求层面应保留算法选择空间 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{5. 声明}
+
+本文使用 ChatGPT 辅助完成大纲校准、术语统一、图表脚本初稿、编译报错定位与语言润色，未使用模型直接生成正文的核心论述、需求条目与测试结论。文中的需求编号、用例编号、测试数据与性能数值均由本人按课程要求组织，图表的最终形态、章节的取舍与全部结论由本人负责；文中观点与可能存在的错误由本人承担。
+
+\vspace{1.2cm}
+\begin{flushright}
+  \songti\zihao{-4}
+  签名：\underline{\hspace{3.4cm}}\qquad 日期：\underline{\hspace{3.4cm}}
+\end{flushright}
+
+% ============================================================
+%  致谢
+% ============================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{致\quad 谢}
+
+\begin{center}
+  {\heiti\zihao{3} 致\quad 谢}
+\end{center}
+\vspace{0.3cm}
+
+\songti\zihao{-4}
+本文的完成得益于《技术文档写作》课程的系统训练。感谢蒋牧老师在课程中对需求规格说明、测试用例设计与学术写作三类文档的逐章讲解，尤其是关于“需求要用确定性词语”“用例规约必须可执行”的反复强调，使本文在写作过程中能够不断回到可验证的标准上。
+
+感谢同组同学在测试用例交叉评审中提出的意见，其中关于“负面用例不能只测拒绝、还要测提示文案”的建议，直接促成了 TC-008 与 TC-016 的判定标准从“是否拦截”细化为“提示文本是否与需求逐字一致”。
+
+感谢家人与朋友在写作期间的理解与支持。

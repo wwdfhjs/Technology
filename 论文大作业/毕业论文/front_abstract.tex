@@ -1,0 +1,70 @@
+% ============================================================
+%  中文摘要与英文摘要
+% ============================================================
+
+% ---------- 中文摘要 ----------
+\begin{center}
+  {\heiti\zihao{3} 面向多组件协同的 Office 综合办公软件套件\\[4pt]需求建模与测试研究}
+\end{center}
+\vspace{0.35cm}
+
+\begin{center}
+  {\heiti\zihao{3} 摘\quad 要}
+\end{center}
+\addcontentsline{toc}{chapter}{摘\quad 要}
+\nopagebreak
+\nopagebreak
+
+\songti\zihao{-4}
+\noindent\hspace{2em}随着数字化协同办公的深入发展，构建具有统一数据模型与多端协同能力的综合办公软件套件对提升知识生产效率具有重要意义。针对传统单机办公工具在文字处理、电子表格与演示文稿之间存在的格式壁垒、跨组件数据更新滞后以及多人并发编辑冲突三类主要问题，本文以 Office 综合办公软件套件为研究对象开展需求工程与系统测试研究，研究内容涵盖公共云端协同底座、Word 长文档样式排版与修订批注、Excel 公式依赖计算与数据透视可视化、PowerPoint 母版设计与跨组件动态图表联动四个方面。研究采用面向对象分析方法，构建了包含 4 类参与者与 7 个核心用例的用例模型、分析类图及泳道活动图，并结合等价类划分、边界值分析与场景法设计了覆盖正向功能与负面异常的测试用例集。验收准则与测试追踪结果表明，本文建立的需求规格说明书界定了系统黑盒边界与量化性能约束，16 组核心测试用例对全部功能需求与 6 项验收准则实现了 100\% 双向追踪覆盖，50MB 文档加载、10 万行表格重算与多人协同同步的设计指标分别控制在 3.0 s、2.0 s 与 500 ms 以内。上述需求建模与黑盒测试规范消除了多组件集成中的需求歧义，为综合办公软件的需求评审、开发分工与验收提供了可追踪的依据。
+
+\vspace{\baselineskip}
+
+\noindent{\songti\zihao{-4}\textbf{关键词}}\quad 办公自动化；软件需求工程；面向对象分析；跨组件数据联动
+
+\newpage
+
+% ---------- 英文摘要 ----------
+\begin{center}
+  {\bfseries\zihao{-2} Research on Requirements Modeling and Testing of\\[4pt]Multi-component Collaborative Office Software Suite}
+\end{center}
+\vspace{0.35cm}
+
+\begin{center}
+  {\bfseries\zihao{3} Abstract}
+\end{center}
+\addcontentsline{toc}{chapter}{Abstract}
+\nopagebreak
+
+\zihao{-4}
+\noindent\hspace{2em}With the deepening of digital collaborative office work, building a comprehensive office software suite with a unified data model and multi-terminal collaboration capability is of great significance for improving knowledge productivity. To address three major problems of traditional standalone office tools, namely the format barriers among word processing, spreadsheets and presentations, the delayed cross-component data updating, and the concurrent editing conflicts among multiple users, this paper takes the Office comprehensive office software suite as the research object and carries out research on requirements engineering and system testing. The research content covers four aspects: the shared cloud collaboration infrastructure, style-based typesetting and revision review for long Word documents, formula dependency calculation and pivot visualization in Excel, and slide master design and cross-component dynamic chart linking in PowerPoint. By adopting the object-oriented analysis method, a use case model containing 4 categories of actors and 7 core use cases, an analysis class diagram and swimlane activity diagrams are constructed, and a test case set covering both positive functions and negative exceptions is designed by combining equivalence partitioning, boundary value analysis and scenario-based method. The acceptance criteria and test traceability results show that the requirements specification established in this paper defines the black-box boundary and quantitative performance constraints of the system, and that 16 core test cases achieve 100\% bidirectional traceability coverage of all functional requirements and 6 acceptance criteria, with the design targets of document loading for 50 MB files, recalculation for 100,000-row worksheets and multi-user synchronization controlled within 3.0 s, 2.0 s and 500 ms respectively. The above requirements modeling and black-box testing specification eliminates requirement ambiguity in multi-component integration, and provides traceable evidence for requirement review, development division and acceptance of comprehensive office software.
+
+\vspace{\baselineskip}
+
+\keywordsen{Office automation; Requirements engineering; Object-oriented analysis; Cross-component data linking}
+
+% ============================================================
+%  目录
+% ============================================================
+\newpage
+\pagestyle{fancy}
+\phantomsection
+\addcontentsline{toc}{chapter}{目\quad 录}
+\markboth{目\quad 录}{目\quad 录}
+{\zihao{-4}\tableofcontents}
+
+% ============================================================
+%  插图清单
+% ============================================================
+\newpage
+\phantomsection
+\addcontentsline{toc}{chapter}{插图清单}
+{\zihao{-4}\listoffigures}
+
+% ============================================================
+%  附表清单
+% ============================================================
+\newpage
+\phantomsection
+\addcontentsline{toc}{chapter}{附表清单}
+{\zihao{-4}\listoftables}

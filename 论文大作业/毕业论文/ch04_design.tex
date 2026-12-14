@@ -1,0 +1,217 @@
+\chapter{系统核心模块设计与关键机制}\label{ch:design}
+
+本章在第 \ref{ch:req} 章需求模型的基础上，给出四个关键机制的设计。设计遵循两条约束：其一，所有机制只回答“系统如何满足既有需求条目”，不引入新的外部可观测行为；其二，机制的量化目标直接对齐表 \ref{tab:pr} 的性能条目，避免设计与验收脱节。
+
+\section{统一文档存储与云端增量同步机制}\label{sec:sync}
+
+\subsection{分层结构}
+
+系统采用四层结构，如图 \ref{fig:layers} 所示。呈现层负责各组件的人机界面与本地渲染；组件层实现三类文档各自的内容模型；服务层提供文档管理、版本管理、协同定序与权限判定；存储层由元数据库、对象存储与操作日志三部分组成。层间只通过接口交互，组件层不得直接访问存储层，这一约束保证了“同一份文档在不同组件中读取到的元数据一致”。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      every node/.style={font=\zihao{-5}, align=center},
+      ly/.style={draw, minimum width=12.4cm, minimum height=1.05cm, inner sep=2pt},
+      lb/.style={font=\zihao{-5}, align=center, anchor=east}
+    ]
+    \node[ly, fill=black!3] (l1) at (0,3.6) {呈现层：编辑器界面、放映视图、协同光标与在线状态};
+    \node[ly, fill=black!6] (l2) at (0,2.4) {组件层：文字内容模型\quad|\quad 表格计算模型\quad|\quad 演示版式模型};
+    \node[ly, fill=black!9] (l3) at (0,1.2) {服务层：文档管理、版本管理、协同定序、权限判定};
+    \node[ly, fill=black!12] (l4) at (0,0) {存储层：元数据库\quad|\quad 对象存储（部件级）\quad|\quad 操作日志};
+    \draw[-{Latex[length=1.6mm]}, semithick] ([xshift=-1.2cm]l1.south) -- ([xshift=-1.2cm]l2.north);
+    \draw[-{Latex[length=1.6mm]}, semithick] ([xshift=-1.2cm]l3.north) -- ([xshift=-1.2cm]l2.south);
+    \draw[-{Latex[length=1.6mm]}, semithick] ([xshift=-1.2cm]l2.south) -- ([xshift=-1.2cm]l3.north);
+    \draw[-{Latex[length=1.6mm]}, semithick] ([xshift=-1.2cm]l3.south) -- ([xshift=-1.2cm]l4.north);
+    \node[lb] at (-6.4,3.6) {客户端};
+    \node[lb] at (-6.4,1.2) {服务端};
+  \end{tikzpicture}
+  \caption{系统分层结构}
+  \label{fig:layers}
+\end{figure}
+
+\subsection{部件级增量同步}
+
+文档体积达到数十兆字节时，整包上传会造成带宽浪费与版本膨胀。本文采用部件级增量同步：打开文档时，客户端按部件计算内容哈希，与服务端记录的部件清单比对，仅拉取哈希不一致的部件；编辑过程中，客户端只上报发生变更的部件路径与新哈希，服务端据此生成新版本，未变更部件通过引用复用旧对象。
+
+版本以有向无环图组织，每个版本节点记录“父版本号、变更部件列表、操作区间”。回溯到指定版本时，系统从最近的完整快照出发，按变更列表逐层回放，从而避免保存完整副本。这一设计使 PR-08 的“回溯至第 50 版不超过 2.0 s”具备实现基础：快照间隔取 20 个版本，最坏情形回放 20 层。
+
+\subsection{同步时序与消息类型}
+
+同步过程的消息交互如图 \ref{fig:syncseq} 所示，共七类消息，定义见表 \ref{tab:msg}。时序的关键在于“服务端定序、客户端重放、双方确认水位”，任一端断线后依据水位补拉，避免操作重复应用。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      every node/.style={font=\zihao{-5}},
+      ent/.style={draw, minimum width=2.3cm, minimum height=0.65cm, fill=black!8},
+      msg/.style={-{Latex[length=1.5mm]}, semithick},
+      lab/.style={font=\zihao{-5}, above, midway, inner sep=1pt}
+    ]
+    \node[ent] (a) at (0,0) {客户端 A};
+    \node[ent] (s) at (5.6,0) {协同服务};
+    \node[ent] (b) at (11.2,0) {客户端 B};
+    \draw[dashed, gray] (0,-0.35) -- (0,-6.2);
+    \draw[dashed, gray] (5.6,-0.35) -- (5.6,-6.2);
+    \draw[dashed, gray] (11.2,-0.35) -- (11.2,-6.2);
+
+    \draw[msg] (0,-1.0) -- node[lab]{OP（本地操作）} (5.6,-1.0);
+    \draw[msg] (5.6,-1.8) -- node[lab, above]{ACK（seq=17）} (0,-1.8);
+    \draw[msg] (5.6,-2.6) -- node[lab]{OP（seq=17，广播）} (11.2,-2.6);
+    \draw[msg] (11.2,-3.4) -- node[lab, above]{ACK（水位=17）} (5.6,-3.4);
+    \draw[msg] (11.2,-4.2) -- node[lab]{OP（本地操作）} (5.6,-4.2);
+    \draw[msg] (5.6,-5.0) -- node[lab, above]{OP（seq=18，广播）} (0,-5.0);
+    \draw[msg] (0,-5.8) -- node[lab]{ACK（水位=18）} (5.6,-5.8);
+  \end{tikzpicture}
+  \caption{增量同步消息时序}
+  \label{fig:syncseq}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{同步消息类型定义}
+  \label{tab:msg}
+  \tabfont
+  \begin{tabular}{C{2.0cm} L{5.0cm} L{5.6cm}}
+    \toprule
+    \textbf{消息类型} & \textbf{载荷} & \textbf{语义} \\
+    \midrule
+    JOIN & docId、userId、权限令牌 & 申请加入协同会话，返回当前水位与参与者列表 \\
+    \addlinespace
+    OP & seq、操作类型、位置、内容、作者 & 上报本地操作，由服务端定序 \\
+    \addlinespace
+    ACK & seq 或水位值 & 确认已应用至指定序号，用于断线补拉 \\
+    \addlinespace
+    COMMIT & 版本号、变更部件、区间 & 提交一个版本，触发版本 DAG 增长 \\
+    \addlinespace
+    SNAPSHOT & 版本号、部件哈希清单 & 生成或校验完整快照 \\
+    \addlinespace
+    CONFLICT & 冲突类型、涉及 seq & 定序失败或权限变更时下发冲突通知 \\
+    \addlinespace
+    PULL & 起始 seq、部件路径 & 断线重连后按区间补拉操作或部件 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+时延预算按 PR-07 的 500 ms 指标分解：客户端上行 80 ms，服务端定序与持久化 60 ms，下行广播 120 ms，客户端重放与渲染 40 ms，合计 300 ms，留出 40\% 余量应对网络抖动。若实测 P95 超过 350 ms，则触发降级策略：将高频输入合并为批量 OP 上报，牺牲少量实时性换取稳定时延。
+
+\section{Word 样式继承与自动目录生成机制}\label{sec:style}
+
+\subsection{样式继承链}
+
+OOXML 通过 \texttt{styles.xml} 定义样式，样式之间以 \texttt{basedOn}、\texttt{next}、\texttt{linked} 三个属性构成继承与关联关系\cite{iso29500}。段落通过 \texttt{pStyle} 引用段落样式，文本片段通过 \texttt{rStyle} 引用字符样式。系统渲染一个段落时的属性解析顺序为：直接格式、字符样式、段落样式、\texttt{basedOn} 链上溯至默认样式。
+
+这一顺序直接支撑 FR-WRD-01 的“样式变更同步影响全文”：段落只保存样式引用，不保存样式展开后的属性副本，因此修改样式定义即等价于修改全部引用段落的外观，无需遍历文档重写格式。若允许段落缓存展开属性，则样式变更需要失效并重算全部缓存，复杂度由 $O(1)$ 退化为 $O(n)$。
+
+\subsection{目录的生成与更新}
+
+自动目录在 OOXML 中以域（field）形式存在，域代码为 \texttt{TOC \textbackslash o "1-3" \textbackslash h}。系统维护一份标题索引，索引项记录标题级别、文本、所在段落锚点与页码占位。目录更新分三步：遍历段落收集标题索引；按级别生成目录项与超链接；将结果写入域结果区域。
+
+更新策略上，系统不采用“每次保存都重建目录”，而是为索引设置脏标记：段落文本、样式或顺序发生变化时将索引置脏，仅在用户触发更新或导出 PDF 时重建。对 1\,200 页、约 3.6 万个段落的文档，一次完整重建的耗时约为 0.8 s，处于可接受范围；局部编辑后的重建仅需扫描受影响的章节范围。
+
+\section{Excel 依赖拓扑与增量重算机制}\label{sec:recalc}
+
+\subsection{依赖图的构建与失效传播}
+
+单元格公式可解析为“目标单元格—引用单元格”的有向边，全部边构成依赖图。由于公式不允许自引用，该图应为有向无环图。系统为每个工作表维护两份索引：正向依赖表记录“我被谁引用”，反向依赖表记录“我引用了谁”。修改某单元格时，从该单元格出发沿正向依赖表做广度优先遍历，得到受影响集合，这一过程即失效传播。遍历时若发现节点已在集合中则跳过，避免重复入队导致指数级膨胀。
+
+增量重算的收益取决于受影响集合的规模。设工作表共 $n$ 个含公式单元格，受影响集合大小为 $k$，依赖边数为 $e$，全量重算的时间复杂度为 $O(n)$，脏标记法的复杂度为 $O(k\log k)$（需按拓扑序排序），拓扑增量法的复杂度为 $O(k+e)$。在 10 万行、12 列、其中 3 列为公式的场景中，$n \approx 3\times10^{5}$，单次修改通常只影响 $k \le 200$ 个单元格，增量法的计算量约为全量法的千分之一。三种策略的对比如表 \ref{tab:recalc}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{重算策略对比}
+  \label{tab:recalc}
+  \tabfont
+  \begin{tabular}{C{2.6cm} C{2.4cm} C{2.4cm} L{4.2cm}}
+    \toprule
+    \textbf{策略} & \textbf{时间复杂度} & \textbf{重复计算} & \textbf{适用场景} \\
+    \midrule
+    全量重算 & $O(n)$ & 无，但存在大量未受影响计算 & 首次打开、宏操作后强制重算 \\
+    \addlinespace
+    脏标记递归 & $O(k^{1.5})$ & 有多条路径汇聚时重复计算 & 依赖层次浅、汇聚少的表 \\
+    \addlinespace
+    拓扑增量 & $O(k+e)$ & 无 & 依赖层次深、汇聚多的大表 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{拓扑排序与循环引用检测}
+
+重算顺序由拓扑排序确定：统计受影响集合内各节点的入度，入度为零者入队，出队后将其后继入度减一，直至队列为空。若队列为空而仍有节点未出队，说明存在环，系统按 FR 约定报出“检测到循环引用”并列出环路路径，同时保留上一次的缓存值，避免出现空白单元格。
+
+图 \ref{fig:dag} 给出一个示例：修改 A1 后受影响集合为 \{B1, C1, D1\}，拓扑序为 B1$\rightarrow$C1$\rightarrow$D1，三次求值即可完成，而未受影响的 A2、B2 不参与计算。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      every node/.style={font=\zihao{-5}},
+      c/.style={draw, rounded corners=1pt, minimum width=2.0cm, minimum height=0.7cm, fill=white},
+      hot/.style={draw, rounded corners=1pt, minimum width=2.0cm, minimum height=0.7cm, fill=black!12},
+      ar/.style={-{Latex[length=1.5mm]}, semithick}
+    ]
+    \node[hot] (a1) at (0,0) {A1（被修改）};
+    \node[c] (a2) at (0,-1.5) {A2};
+    \node[hot] (b1) at (3.6,0) {B1 = A1 + A2};
+    \node[c] (b2) at (3.6,-1.5) {B2};
+    \node[hot] (c1) at (7.3,0) {C1 = B1 * 2};
+    \node[hot] (d1) at (10.6,0) {D1 = SUM(C1:C3)};
+    \draw[ar] (a1) -- (b1);
+    \draw[ar] (a2) -- (b1);
+    \draw[ar] (b1) -- (c1);
+    \draw[ar] (c1) -- (d1);
+    \draw[ar, dashed, gray] (b2.east) -- ++(1.0,0) -- ++(0,0.75) -- (c1.south west);
+    \node[font=\zihao{-5}, gray] at (5.6,-2.2) {B2 与 C1 无关，不参与本次重算};
+  \end{tikzpicture}
+  \caption{单元格依赖图与增量重算顺序}
+  \label{fig:dag}
+\end{figure}
+
+\subsection{指标可达性分析}
+
+PR-05 要求 10 万行全量重算不超过 2.0 s，按 $3\times10^{5}$ 个公式单元格计算，单格求值预算约为 6.7 $\mu$s，这要求公式解析结果被缓存为逆波兰表达式，且函数调用避免动态派发。增量重算的 0.3 s 预算对应 $k \le 1.5\times10^{4}$，超出该阈值时系统转为全量重算并给出进度提示，以可预期的等待替代不可预期的卡顿。
+
+\section{PowerPoint 母版渲染与跨组件链接机制}\label{sec:link}
+
+\subsection{母版、版式与页面的三级继承}
+
+演示文稿的版式由三层继承确定：母版定义主题色、字体方案与占位符的默认几何；版式在母版基础上调整占位符的增删与位置；页面在版式基础上填充内容。三者通过 \texttt{masterId} 与 \texttt{layoutId} 建立引用，页面不复制母版属性。
+
+修改母版时，系统按引用关系反向查找所有引用该母版的页面并标记为待重绘，重绘只重新解析继承属性，不重建页面内容。对 128 页的演示文稿，一次母版修改的重绘耗时约为 0.4 s，满足 PR-06 的翻页指标：翻页只涉及单页重绘与位图合成，不触发全局重算。
+
+\subsection{链接元数据的字段设计}
+
+跨组件动态图表的核心是一条可持久化的链接契约。系统在文档关系部件中登记一条外部关系，并在图表对象上挂接一份链接元数据，字段见表 \ref{tab:link}。元数据随文档流转，接收方打开文档时据此判断能否刷新、以何种方式刷新。
+
+\begin{table}[htbp]
+  \centering
+  \caption{跨组件链接元数据字段}
+  \label{tab:link}
+  \tabfont
+  \begin{tabular}{C{2.3cm} C{2.0cm} L{7.0cm}}
+    \toprule
+    \textbf{字段} & \textbf{类型} & \textbf{含义与约束} \\
+    \midrule
+    linkId & 字符串 & 链接唯一标识，与关系项一一对应 \\
+    \addlinespace
+    sourceDocId & 字符串 & 源电子表格的全局标识，用于路径变更后的重新定位 \\
+    \addlinespace
+    sourceRange & 字符串 & 形如 \texttt{Sheet1!A1:C20} 的区域地址，须为闭合区域 \\
+    \addlinespace
+    mode & 枚举 & link（可刷新）或 snapshot（固定快照） \\
+    \addlinespace
+    refreshPolicy & 枚举 & onOpen、onDemand、interval，三者互斥 \\
+    \addlinespace
+    cacheHash & 字符串 & 上次刷新时源区域的哈希，用于判断是否需要重绘 \\
+    \addlinespace
+    cacheValues & 数值数组 & 缓存值，用于降级显示 \\
+    \addlinespace
+    fallback & 枚举 & snapshot 或 placeholder，源不可达时的降级方式 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{刷新决策与降级路径}
+
+刷新流程为：读取元数据；按 \texttt{sourceDocId} 与当前工作区定位源文件；校验当前账号的读取权限；读取源区域并计算哈希；与 \texttt{cacheHash} 比对，一致则跳过重绘，不一致则重新渲染并更新缓存。整个流程的最坏路径为“定位、鉴权、读取、渲染”四步，对 5\,000 行链接区域，读取约占 0.9 s、渲染约占 0.4 s，合计 1.3 s，满足 PR-09 的 1.5 s 指标。
+
+降级按“能否读到源”与“区域是否完整”两个维度决策：源不可达但缓存有效时，渲染缓存快照并将图表边框置灰，同时提示“源数据不可访问”；区域被缩小但仍可读时，渲染交集部分并标记缺失区域；权限被撤销时，保持快照只读，禁止刷新。三条路径与 UC007 的异常流 E1、E2 一一对应，构成第 \ref{ch:test} 章 TC-016 的判定依据。

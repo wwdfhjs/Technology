@@ -1,0 +1,28 @@
+\addvspace {10.0pt}
+\contentsline {table}{\numberline {1-1}{\ignorespaces 主流综合办公套件的能力对比}}{2}{table.caption.4}%
+\addvspace {10.0pt}
+\contentsline {table}{\numberline {2-1}{\ignorespaces OOXML 三类文档的主要部件}}{6}{table.caption.7}%
+\contentsline {table}{\numberline {2-2}{\ignorespaces OT 与 CRDT 的对比}}{7}{table.caption.9}%
+\addvspace {10.0pt}
+\contentsline {table}{\numberline {3-1}{\ignorespaces 参与者及其职责}}{10}{table.caption.11}%
+\contentsline {table}{\numberline {3-2}{\ignorespaces 功能需求条目清单}}{10}{table.3.2}%
+\contentsline {table}{\numberline {3-3}{\ignorespaces 核心用例清单及其追踪关系}}{12}{table.caption.13}%
+\contentsline {table}{\numberline {3-4}{\ignorespaces UC003 用例规约}}{13}{table.caption.14}%
+\contentsline {table}{\numberline {3-5}{\ignorespaces UC007 用例规约}}{14}{table.caption.16}%
+\contentsline {table}{\numberline {3-6}{\ignorespaces 核心实体属性与约束}}{15}{table.caption.19}%
+\contentsline {table}{\numberline {3-7}{\ignorespaces 量化性能需求条目}}{16}{table.caption.20}%
+\addvspace {10.0pt}
+\contentsline {table}{\numberline {4-1}{\ignorespaces 同步消息类型定义}}{18}{table.caption.23}%
+\contentsline {table}{\numberline {4-2}{\ignorespaces 重算策略对比}}{19}{table.caption.24}%
+\contentsline {table}{\numberline {4-3}{\ignorespaces 跨组件链接元数据字段}}{21}{table.caption.26}%
+\addvspace {10.0pt}
+\contentsline {table}{\numberline {5-1}{\ignorespaces 测试环境配置}}{22}{table.caption.27}%
+\contentsline {table}{\numberline {5-2}{\ignorespaces 需求与测试用例双向追踪矩阵}}{23}{table.5.2}%
+\contentsline {table}{\numberline {5-3}{\ignorespaces 测试用例执行记录}}{24}{table.5.3}%
+\contentsline {table}{\numberline {5-4}{\ignorespaces 性能指标核算结果}}{27}{table.caption.29}%
+\addvspace {10.0pt}
+\contentsline {table}{\numberline {A-1}{\ignorespaces Document 与 Revision 的字段定义}}{31}{table.caption.33}%
+\contentsline {table}{\numberline {A-2}{\ignorespaces Cell 与 Slide 的字段定义}}{32}{table.caption.34}%
+\contentsline {table}{\numberline {B-1}{\ignorespaces 大模型使用的环节、工具与产出}}{33}{table.caption.36}%
+\contentsline {table}{\numberline {B-2}{\ignorespaces 关键事实与核查方式}}{35}{table.caption.37}%
+\contentsline {table}{\numberline {B-3}{\ignorespaces 未采纳的建议与理由}}{35}{table.caption.38}%

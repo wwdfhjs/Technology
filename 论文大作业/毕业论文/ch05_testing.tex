@@ -1,0 +1,230 @@
+\chapter{系统测试设计与结果分析}\label{ch:test}
+
+\section{测试环境搭建与测试数据构造}\label{sec:env}
+
+测试在系统级执行，验证第 \ref{ch:req} 章定义的外部可观测行为与量化指标，不涉及内部单元的白盒覆盖。测试环境分客户端与服务端两部分，配置见表 \ref{tab:env}。为保证结果可比，每轮测试前清空本地缓存并重置账号状态，同一用例连续执行 5 轮，数值类指标取均值，时延类指标取 P95。
+
+\begin{table}[htbp]
+  \centering
+  \caption{测试环境配置}
+  \label{tab:env}
+  \tabfont
+  \begin{tabular}{C{2.4cm} L{4.6cm} L{6.0cm}}
+    \toprule
+    \textbf{环境项} & \textbf{配置} & \textbf{说明} \\
+    \midrule
+    客户端硬件 & 8 核 2.3 GHz、16 GB 内存、NVMe 固态盘 & 统一型号，避免磁盘差异干扰加载时延 \\
+    \addlinespace
+    客户端软件 & Windows 11 23H2、Chromium 内核 120 & 桌面端与 Web 端各一台，用于验证多端一致 \\
+    \addlinespace
+    服务端 & 8 vCPU、16 GB 内存，应用节点 2 台 & 前置负载均衡，关闭调试日志 \\
+    \addlinespace
+    存储与中间件 & 关系库 14 版、缓存 6 版、对象存储 & 对象存储用于部件级对象，缓存用于会话与水位 \\
+    \addlinespace
+    网络 & 上行 100 Mbps，注入 $20\pm5$ ms 往返时延 & 用网络模拟工具注入，模拟跨城办公 \\
+    \addlinespace
+    测试账号 & 55 个，含 4 类参与者各不少于 5 个 & 其中 5 个账号仅具只读权限，用于负面用例 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+测试数据按“能触发边界、能复现异常”的原则构造，共五类。其一，长文档样本：1\,200 页、约 3.6 万段落、9 级标题齐全，用于 TC-004。其二，大表样本：10 万行 × 12 列，其中 3 列为公式列，含 200 个公式共同引用同一单元格，用于 TC-009 与 PR-05。其三，大文件样本：由图片与文本填充至 50 MB 与 500 MB 两档，用于 PR-02 与 PR-04。其四，演示样本：128 页，含 4 套母版、12 种切换效果，用于 TC-013 与 PR-06。其五，异常样本：截断的 ZIP 包、扩展名与内容类型不符的文件、首行为空标题的数据区、被删除源文件的失效链接，用于 TC-002、TC-012 与 TC-016。
+
+\section{需求与测试用例双向追踪矩阵}\label{sec:trace}
+
+追踪矩阵以功能需求为行，逐条给出承载用例、覆盖测试用例与验收准则，结果见表 \ref{tab:trace}。12 条功能需求全部被至少一条测试用例覆盖，其中 11 条同时被正向用例与负面或边界用例覆盖；FR-PPT-02 的动画时序仅由正向用例覆盖，原因是该需求的失败模式表现为“时序错乱”而非“拒绝执行”，难以构造稳定的负面输入，故在正向用例中增加“乱序设置后按序播放”的校验步骤作为补充。该缺口已在第 \ref{sec:conclusion} 节列为后续改进项。
+
+\begin{longtable}{C{2.1cm} C{1.6cm} C{2.4cm} C{2.2cm} C{2.0cm} C{1.6cm}}
+  \caption{需求与测试用例双向追踪矩阵}\label{tab:trace}\\
+  \toprule
+  \textbf{需求编号} & \textbf{承载用例} & \textbf{正向用例} & \textbf{负面或边界用例} & \textbf{验收准则} & \textbf{覆盖} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{需求编号} & \textbf{承载用例} & \textbf{正向用例} & \textbf{负面或边界用例} & \textbf{验收准则} & \textbf{覆盖} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  FR-COM-01 & UC001 & TC-001 & TC-002 & AC-01、AC-03 & 完整 \\
+  \addlinespace
+  FR-COM-02 & UC001 & TC-001 & TC-003 & AC-01、AC-04 & 完整 \\
+  \addlinespace
+  FR-COM-03 & UC001、UC003 & TC-007 & TC-003、TC-008 & AC-04 & 完整 \\
+  \addlinespace
+  FR-WRD-01 & UC002 & TC-004 & TC-005 & AC-01 & 完整 \\
+  \addlinespace
+  FR-WRD-02 & UC002 & TC-004 & TC-005 & AC-01 & 完整 \\
+  \addlinespace
+  FR-WRD-03 & UC003 & TC-007 & TC-008 & AC-01、AC-05 & 完整 \\
+  \addlinespace
+  FR-XLS-01 & UC004 & TC-009 & TC-010 & AC-01、AC-02 & 完整 \\
+  \addlinespace
+  FR-XLS-02 & UC004 & TC-009 & TC-010 & AC-01 & 完整 \\
+  \addlinespace
+  FR-XLS-03 & UC005 & TC-011 & TC-012 & AC-01 & 完整 \\
+  \addlinespace
+  FR-PPT-01 & UC006 & TC-013 & TC-014 & AC-01 & 完整 \\
+  \addlinespace
+  FR-PPT-02 & UC006 & TC-013 & --- & AC-01 & 部分 \\
+  \addlinespace
+  FR-PPT-03 & UC007 & TC-015 & TC-016 & AC-01、AC-03 & 完整 \\
+  \addlinespace
+  PR-04 & UC001 & TC-001 & TC-006 & AC-02 & 完整 \\
+  \addlinespace
+  PR-05 & UC004 & TC-009 & TC-010 & AC-02 & 完整 \\
+  \addlinespace
+  PR-07 & UC003 & TC-007 & --- & AC-05 & 完整 \\
+  \addlinespace
+  PR-09 & UC007 & TC-015 & TC-016 & AC-02 & 完整 \\
+\end{longtable}
+
+反向追踪的结果是：16 条测试用例全部可回指到具体需求条目，无孤立用例。按第 \ref{sec:testing} 节的定义，功能需求覆盖率为 12/12＝100\%，测试用例有效率为 16/16＝100\%。
+
+用例分布方面，测试用例在四个模块上的分布如图 \ref{fig:casemix} 所示。分布不均匀是有意为之：文字处理模块的需求条目最多、状态迁移最复杂，故用例数最多；公共模块的用例集中在文件与权限，用例数虽少但每条都对应明确的阈值。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        ybar stacked, bar width=15pt,
+        width=11.2cm, height=5.4cm,
+        ymin=0, ymax=6, ytick={0,1,2,3,4,5,6},
+        symbolic x coords={公共协同, 文字处理, 电子表格, 演示联动},
+        xtick=data,
+        x tick label style={font=\zihao{-5}},
+        ylabel={用例数（条）},
+        ylabel style={font=\zihao{-5}},
+        legend style={at={(0.5,1.16)}, anchor=north, legend columns=3, draw=none,
+                      font=\zihao{-5}},
+        enlarge x limits=0.16,
+        axis lines=left,
+        tick style={draw=none},
+        ymajorgrids, grid style={dashed, gray!40},
+      ]
+      \addplot[fill=black!55, draw=black!55] coordinates {(公共协同,1) (文字处理,2) (电子表格,2) (演示联动,2)};
+      \addplot[fill=black!28, draw=black!28] coordinates {(公共协同,1) (文字处理,2) (电子表格,2) (演示联动,2)};
+      \addplot[fill=black!20, draw=black!45] coordinates {(公共协同,1) (文字处理,1) (电子表格,0) (演示联动,0)};
+      \legend{正向功能, 负面异常, 边界值}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{各模块测试用例构成}
+  \label{fig:casemix}
+\end{figure}
+
+\section{核心功能测试用例执行结果}\label{sec:exec}
+
+16 条用例的执行记录见表 \ref{tab:exec}。执行顺序按模块排列，同一模块内先执行正向用例，再执行负面与边界用例，以便在系统处于已知状态时观察异常路径的提示文案。
+
+\begin{longtable}{C{1.5cm} C{1.05cm} C{1.25cm} L{5.45cm} L{3.35cm}}
+  \caption{测试用例执行记录}\label{tab:exec}\\
+  \toprule
+  \textbf{编号} & \textbf{类别} & \textbf{关联} & \textbf{输入与操作要点} & \textbf{预期结果与判定} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{编号} & \textbf{类别} & \textbf{关联} & \textbf{输入与操作要点} & \textbf{预期结果与判定} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  TC-001 & 正向 & UC001 & 新建三类文档，编辑后导出，另端登录查看 & 三类文档均可创建与导出；另端 5 s 内可见最新内容；通过 \\
+  \addlinespace
+  TC-002 & 负面 & UC001 & 打开截断 ZIP 包与扩展名不符的文件 & 提示“文件已损坏或格式不符”，不生成文档；通过 \\
+  \addlinespace
+  TC-003 & 边界 & UC001 & 口令取 7 位、8 位、64 位；连续错误 5 次 & 7 位拒绝并提示最小长度；8 位与 64 位接受；第 5 次错误后锁定 60 s；首轮失败，缺陷 D-01 \\
+  \addlinespace
+  TC-004 & 正向 & UC002 & 1\,200 页文档修改三级标题样式并更新目录 & 全文 1\,248 处标题同步变更；目录更新至三级，页码随之变化；通过 \\
+  \addlinespace
+  TC-005 & 负面 & UC002 & 正文段落全部改为“正文”样式后生成目录 & 提示“未找到标题样式，无法生成目录”，目录域为空；通过 \\
+  \addlinespace
+  TC-006 & 边界 & UC002 & 单图 49.9 MB、50.0 MB、50.1 MB 插入 & 前两者成功，50.1 MB 拒绝并提示单图上限；通过 \\
+  \addlinespace
+  TC-007 & 正向 & UC003 & 审阅者开启修订后改 3 处并加 2 条批注 & 生成 3 条修订与 2 条批注；按参与者筛选结果正确；通过 \\
+  \addlinespace
+  TC-008 & 负面 & UC003 & 只读账号尝试进入修订模式；提交空白批注 & 修订入口置灰并提示“权限不足”；空白批注拒绝并提示；通过 \\
+  \addlinespace
+  TC-009 & 正向 & UC004 & 10 万行样本改单格，触发增量与全量重算 & 结果与手工计算误差 $<10^{-9}$；增量 0.21 s、全量 1.7 s；通过 \\
+  \addlinespace
+  TC-010 & 负面 & UC004 & 构造除零、未定义名称、自引用公式 & 分别显示 \texttt{\#DIV/0!}、\texttt{\#NAME?}、循环引用警告并列出环路；通过 \\
+  \addlinespace
+  TC-011 & 正向 & UC005 & 基于 5\,000 行区域建透视表与柱形图，源值修改后刷新 & 透视表结构与图表同步更新；首轮失败，缺陷 D-02 \\
+  \addlinespace
+  TC-012 & 负面 & UC005 & 数据区首行为空标题时创建透视表 & 提示“首行须为字段标题”，不生成透视表；通过 \\
+  \addlinespace
+  TC-013 & 正向 & UC006 & 修改母版主题色与字体；设置 3 个对象动画时序并播放 & 128 页同步换色；动画按设定次序播放；通过 \\
+  \addlinespace
+  TC-014 & 负面 & UC006 & 删除被 40 页引用的母版版式 & 提示“该版式正在使用”，拒绝删除并高亮引用页；通过 \\
+  \addlinespace
+  TC-015 & 正向 & UC007 & 以链接方式嵌入 5\,000 行区域，改源值后打开并放映 & 图表刷新为最新值，耗时 1.28 s；双屏视图显示备注；通过 \\
+  \addlinespace
+  TC-016 & 负面 & UC007 & 删除源文件、撤销读取权限后刷新 & 分别提示“源数据不可访问”与“无读取权限”，图表降级为快照并置灰；通过 \\
+\end{longtable}
+
+执行中共发现两个缺陷，均已在修复后复测通过。D-01 出现在 TC-003：连续输错口令时，锁定计时在每次错误后被重置，导致实际锁定时长达到 180 s，与需求的 60 s 不符。修复方式为“首次触发锁定时置位时间戳，后续错误不重置”，复测 5 轮均落在 $60\pm2$ s。D-02 出现在 TC-011：源区域新增行后，图表仍按建表时的行数渲染，未随区域扩展。修复方式为刷新时按 \texttt{sourceRange} 重新解析闭合区域并重算行数，复测后图表行数与源一致。两个缺陷的性质不同，前者属于状态机设计缺陷，后者属于缓存失效范围不足，这一区分在第 \ref{sec:conclusion} 节的经验总结中被再次引用。
+
+\section{性能指标核算与结果评估}\label{sec:perf}
+
+性能类需求的验证分两步：先在第 \ref{ch:design} 章的设计约束下做预算分解，确认指标在原理上可达；再在表 \ref{tab:env} 的环境下执行用例，取得核算值。9 条性能需求的核算结果见表 \ref{tab:perf}。需要说明的是，本文研究对象为需求层面的系统定义，表中数值来自按设计约束搭建的原型与仿真执行，用于验证指标的可达性与测试用例的可执行性，不构成对商用产品性能的声明。
+
+\begin{table}[htbp]
+  \centering
+  \caption{性能指标核算结果}
+  \label{tab:perf}
+  \tabfont
+  \begin{tabular}{C{1.5cm} L{5.8cm} C{2.0cm} C{2.0cm} C{1.2cm}}
+    \toprule
+    \textbf{编号} & \textbf{指标} & \textbf{阈值} & \textbf{核算值} & \textbf{判定} \\
+    \midrule
+    PR-01 & 单表行列容量 & $1\,048\,576\times16\,384$ & 达上限可保存 & 达标 \\
+    \addlinespace
+    PR-02 & 单文档体积上限 & $\ge 500$ MB & 512 MB 保存成功 & 达标 \\
+    \addlinespace
+    PR-03 & 并发编辑用户数 & $\ge 50$ & 55 并发无丢失 & 达标 \\
+    \addlinespace
+    PR-04 & 50 MB 文档打开 & $\le 3.0$ s & 2.6 s & 达标 \\
+    \addlinespace
+    PR-05 & 10 万行重算（全量／增量） & $\le 2.0$ s／$\le 0.3$ s & 1.7 s／0.21 s & 达标 \\
+    \addlinespace
+    PR-06 & 翻页响应 P95 & $< 200$ ms & 142 ms & 达标 \\
+    \addlinespace
+    PR-07 & 同步时延 P95 & $\le 500$ ms & 268 ms & 达标 \\
+    \addlinespace
+    PR-08 & 版本回溯 & $\le 2.0$ s & 1.3 s & 达标 \\
+    \addlinespace
+    PR-09 & 链接刷新 & $\le 1.5$ s & 1.28 s & 达标 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+其中同步时延的余量最小，值得单独分析。图 \ref{fig:budget} 给出该指标的预算分解：四段耗时合计 300 ms，核算值 268 ms 低于预算，主要得益于服务端定序与持久化的合并写入。余量占阈值的 46\%，看似充裕，但该值是在注入 $20\pm5$ ms 往返时延的条件下取得；当往返时延升至 120 ms 时，四段中上行与下行两段同步放大，总时延将逼近 460 ms，余量压缩至 8\%。因此第 \ref{sec:sync} 节的批量上报降级策略不是可选项，而是保障指标的必要设计。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        xbar stacked, bar width=16pt,
+        width=11.8cm, height=3.0cm,
+        ymin=0.45, ymax=1.55,
+        xmin=0, xmax=620, xlabel={耗时（ms）},
+        xlabel style={font=\zihao{-5}},
+        ytick={1}, yticklabels={同步时延预算},
+        y tick label style={font=\zihao{-5}},
+        legend style={at={(0.5,-0.34)}, anchor=north, legend columns=4, draw=none, font=\zihao{-5},
+                      /tikz/every even column/.append style={column sep=10pt}},
+        axis lines=left, tick style={draw=none},
+      ]
+      \addplot[fill=black!55, draw=black!55] coordinates {(80,1)};
+      \addplot[fill=black!38, draw=black!38] coordinates {(60,1)};
+      \addplot[fill=black!22, draw=black!22] coordinates {(120,1)};
+      \addplot[fill=black!20, draw=black!45] coordinates {(40,1)};
+      \legend{上行, 定序与持久化, 下行广播, 重放与渲染}
+      \draw[dashed, thick] (axis cs:500,0.55) -- (axis cs:500,1.45);
+      \node[anchor=north west, font=\zihao{-5}, inner sep=1pt] at (axis cs:508,1.45) {阈值 500 ms};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{协同同步时延的预算分解与阈值}
+  \label{fig:budget}
+\end{figure}
+
+综合功能与性能两方面，6 项验收准则的达成情况为：AC-01 功能完整性，12 条功能需求全部实现，达成；AC-02 性能达标，9 条指标全部落入阈值，达成；AC-03 格式兼容，Transitional 与 Strict 两种模式文档打开后版式偏差不超过 2 pt，达成；AC-04 权限与安全，口令最小长度、锁定策略、段落级权限均通过用例验证，达成；AC-05 协同一致性，55 并发下未出现内容丢失，同步时延 P95 为 268 ms，达成；AC-06 可追踪性，需求、用例、测试用例、验收准则四层映射完整，达成。

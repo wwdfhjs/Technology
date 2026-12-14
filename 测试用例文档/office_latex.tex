@@ -1,0 +1,308 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[top=2.54cm, bottom=2.54cm, left=2.8cm, right=2.8cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{Noto Sans Mono}
+
+\usepackage{setspace}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{amssymb}
+\usepackage{hyperref}
+
+\onehalfspacing
+
+% 图表标题样式
+\captionsetup{
+    font=small,
+    labelsep=quad
+}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+
+% 章节标题格式（一级标题居中加粗）
+\titleformat{\section}
+  {\centering\sffamily\bfseries\Large}
+  {第\arabic{section}章}{1em}{}
+\titlespacing*{\section}{0pt}{18pt}{12pt}
+
+\titleformat{\subsection}
+  {\sffamily\bfseries\large}
+  {\thesubsection}{0.8em}{}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+
+\titleformat{\subsubsection}
+  {\sffamily\bfseries\normalsize}
+  {\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+
+% 页眉页脚设置
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\small Office 综合办公软件套件软件测试用例文档}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% 自定义列类型
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\begin{document}
+
+% ==================== 1. 文档封面 ====================
+\begin{titlepage}
+    \begin{flushright}
+        \begin{tabular}{ll}
+            文档编号： & CQUPT-TC-2026-OFFICE \\
+            文档版本： & V1.0 \\
+            成\qquad 绩： & \underline{\hspace{3cm}} \\
+            教师签名： & \underline{\hspace{3cm}} \\
+        \end{tabular}
+    \end{flushright}
+
+    \vspace{1.2cm}
+    \begin{center}
+        {\sffamily\bfseries\LARGE 重庆邮电大学}
+
+        \vspace{0.8cm}
+        {\sffamily\bfseries\Large 《技术文档写作》课程大作业}
+
+        \vspace{0.6cm}
+        {\sffamily\bfseries\huge Office 综合办公软件套件\\软件测试用例文档}
+    \end{center}
+
+    \vspace{1.5cm}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.6}
+        \begin{tabular}{rc}
+            \textbf{学年学期：} & \underline{\makebox[8.2cm][c]{2026--2027学年秋学期}} \\
+            \textbf{课程名称：} & \underline{\makebox[8.2cm][c]{技术文档写作}} \\
+            \textbf{学生学院：} & \underline{\makebox[8.2cm][c]{[填写学生学院]}} \\
+            \textbf{专业班级：} & \underline{\makebox[8.2cm][c]{[填写专业班级]}} \\
+            \textbf{小组组长：} & \underline{\makebox[8.2cm][c]{[组长姓名]（学号：[组长学号]）}} \\
+            \textbf{小组成员：} & \underline{\makebox[8.2cm][c]{[组员1姓名]（[学号]）、[组员2姓名]（[学号]）}} \\
+            \textbf{指导教师：} & \underline{\makebox[8.2cm][c]{蒋牧}} \\
+            \textbf{完成日期：} & \underline{\makebox[8.2cm][c]{2026年[月]月[日]日}} \\
+        \end{tabular}
+    \end{center}
+
+    \vfill
+    \begin{center}
+        {\sffamily\bfseries\large 重庆邮电大学教务处制}
+    \end{center}
+\end{titlepage}
+
+% ==================== 2. 文档版本修订记录 ====================
+\thispagestyle{empty}
+\begin{center}
+    {\sffamily\bfseries\Large 文档版本修订记录}
+\end{center}
+\vspace{0.5cm}
+\begin{table}[htbp]
+    \centering
+    \caption{测试用例文档修订历史}
+    \label{tab:tc_version}
+    \begin{tabular}{C{2.0cm} C{2.8cm} C{5.8cm} C{2.8cm}}
+        \toprule
+        \textbf{版本号} & \textbf{修订日期} & \textbf{修订内容说明} & \textbf{编写/修订人} \\
+        \midrule
+        V0.1 & 2026-12-01 & 确定测试策略、黑盒设计方法及 SRS 需求追踪矩阵 & [组长姓名] \\
+        V0.6 & 2026-12-08 & 完成 UC001--UC007 正向功能与负面异常测试用例表 & 全体组员 \\
+        V1.0 & 2026-12-14 & 交叉同行评审用例可执行性，补充成员分工与附录定稿 & [组长姓名] \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\newpage
+
+% ==================== 3. 自动生成目录 ====================
+\thispagestyle{empty}
+\renewcommand{\contentsname}{\centering\sffamily\bfseries\Large 目\qquad 录}
+\tableofcontents
+\newpage
+
+\setcounter{page}{1}
+
+% ==================== 第 1 章 引言（测试简介） ====================
+\section{引言（测试简介）}
+
+\subsection{编写目的与测试目的}
+本《软件测试用例文档》依据《Office 综合办公软件套件软件需求规格说明书（SRS V1.0）》编制，旨在建立一套标准化、可执行、可重复验证的功能与边界测试基准。通过执行本文档设计的测试用例，验证系统各核心组件（公共协同底座、Word、Excel、PowerPoint 及跨组件联动）是否严格满足 SRS 规定的功能行为、异常拦截机制与量化性能边界。
+
+\subsection{测试范围}
+\begin{itemize}[noitemsep]
+    \item \textbf{纳入测试范围（In-Scope）}：
+    \begin{enumerate}[noitemsep]
+        \item \textbf{公共基础与云端协同模块}：多格式文件（\texttt{.docx/.xlsx/.pptx/.pdf}）新建、打开、保存与导出，云端 60 秒自动保存与历史版本回溯，权限分级共享及文档密码保护；
+        \item \textbf{Word 文字处理组件}：富文本与多级标题样式排版、自动目录生成与更新、审阅修订模式与批注管理；
+        \item \textbf{Excel 电子表格组件}：公式与内置函数计算、错误码（\texttt{\#DIV/0!}、\texttt{\#NAME?}）与循环引用检测、数据透视表与可视化图表生成；
+        \item \textbf{PowerPoint 演示文稿组件与跨组件联动}：幻灯片母版统一版式、对象动画时序编排、Excel 动态图表链接嵌入及双屏演示者视图放映。
+    \end{enumerate}
+    \item \textbf{排除测试范围（Out-of-Scope）}：底层 C++ 渲染引擎白盒单元测试、第三方操作系统剪贴板驱动内部实现及服务端集群硬件压测。
+\end{itemize}
+
+\subsection{测试执行关注问题与约束}
+\begin{enumerate}[noitemsep]
+    \item \textbf{测试环境一致性}：客户端测试必须在纯净的基准环境（Windows 11 64 位、16GB 内存、屏幕分辨率 $1920\times1080$）下执行，云端测试需准备至少 2 个独立测试账号（分别模拟“文档所有者”与“协作者/审阅者”）；
+    \item \textbf{数据隔离与状态还原}：涉及版本回溯、密码锁定（连续输错 5 次锁定 60 秒）及断网重连的用例执行完毕后，必须清理本地缓存并重置测试账号状态；
+    \item \textbf{负面用例严格校验}：执行负面测试用例时，不仅需确认系统未发生崩溃，还必须逐字比对实际弹窗提示文案与 SRS 预期文案是否一致。
+\end{enumerate}
+
+\subsection{术语与参考资料}
+\begin{itemize}[noitemsep]
+    \item \textbf{测试等级}：本文中所有用例均属于“系统测试（System Test）”等级，部分涉及 50MB 加载与 10 万行重算的用例标注为“系统测试（性能边界）”。
+    \item \textbf{用例类别}：划分为“正向功能测试（Positive）”、“负面异常测试（Negative）”与“边界值测试（Boundary）”三类。
+    \item \textbf{参考资料}：
+    \begin{enumerate}[label={[\arabic*]}, noitemsep]
+        \item 《Office 综合办公软件套件软件需求规格说明书（SRS V1.0）》[Z]. 2026.
+        \item GB/T 8567-2006, 计算机软件文档编制规范 [S].
+        \item 蒋牧. 《技术文档写作》课程讲义第六章：软件测试文档写作 [Z]. 重庆邮电大学, 2026.
+    \end{enumerate}
+\end{itemize}
+
+% ==================== 第 2 章 测试设计与需求追踪 ====================
+\section{测试设计方法与需求追踪矩阵}
+
+\subsection{黑盒测试用例设计方法}
+\begin{itemize}[noitemsep]
+    \item \textbf{场景法（基本流与备选/异常流）}：依据 SRS 第 4 章的 7 个核心用例规约与泳道活动图，为每个核心业务流程设计覆盖正常主路径的正向用例，以及覆盖分支与异常路径的负面用例；
+    \item \textbf{等价类划分法}：针对文件格式（有效等价类：\texttt{.docx/.xlsx/.pptx}；无效等价类：\texttt{.exe} 或篡改文件头的损坏文件）、共享权限（仅查看/可批注/可编辑）以及批注内容（非空字符串 vs 空字符串）划分输入集合；
+    \item \textbf{边界值分析法}：针对 SRS 规定的量化边界设计极限输入，包括打开密码长度边界（6--32 位）、连续输错密码次数边界（第 4 次允许重试、第 5 次触发 60 秒锁定）及单张图片体积边界（49.5MB 允许插入、51.2MB 拒绝插入）。
+\end{itemize}
+
+\subsection{SRS 需求与测试用例双向追踪矩阵}
+\begin{table}[htbp]
+    \centering
+    \caption{SRS 核心用例、需求编号与测试用例追踪矩阵}
+    \label{tab:trace}
+    \begin{tabular}{C{1.8cm} C{2.6cm} C{2.2cm} L{7.4cm}}
+        \toprule
+        \textbf{SRS 用例} & \textbf{关联需求编号} & \textbf{验收准则} & \textbf{覆盖测试用例编号与类别} \\
+        \midrule
+        UC001 & FR-COM-01/02/03 & AC-01, AC-05 & \texttt{TC-001}（正向：多格式创建与云端同步）；\newline \texttt{TC-002}（负面：损坏文件格式拦截）；\newline \texttt{TC-003}（边界/负面：密码连续输错 5 次锁定） \\
+        \midrule
+        UC002 & FR-WRD-01/02 & AC-02, AC-05 & \texttt{TC-004}（正向：多级标题样式与自动目录生成）；\newline \texttt{TC-005}（负面：无标题样式生成目录提示）；\newline \texttt{TC-006}（边界/负面：超 50MB 图片插入拦截） \\
+        \midrule
+        UC003 & FR-WRD-03 & AC-02 & \texttt{TC-007}（正向：修订模式修改与接受/拒绝）；\newline \texttt{TC-008}（负面：只读权限审阅拦截与空批注校验） \\
+        \midrule
+        UC004 & FR-XLS-01 & AC-03, AC-05 & \texttt{TC-009}（正向/边界：内置函数与 10 万行重算）；\newline \texttt{TC-010}（负面：除零错误码与循环引用警告） \\
+        \midrule
+        UC005 & FR-XLS-02/03 & AC-03 & \texttt{TC-011}（正向：数据透视表与图表动态刷新）；\newline \texttt{TC-012}（负面：源数据首行空标题创建拦截） \\
+        \midrule
+        UC006 & FR-PPT-01/02 & AC-04 & \texttt{TC-013}（正向：母版批量同步与动画时序编排）；\newline \texttt{TC-014}（负面：删除正在使用的母版版式拦截） \\
+        \midrule
+        UC007 & FR-PPT-03 & AC-04, AC-05 & \texttt{TC-015}（正向：跨组件图表链接与双屏演示者视图）；\newline \texttt{TC-016}（负面：源 Excel 路径失效更新链接处理） \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% ==================== 第 3 章 核心功能测试用例表 ====================
+\section{核心功能测试用例表}
+
+\subsection{公共基础与云端协同模块测试用例（对应 UC001）}
+
+\begin{longtable}{|L{3.2cm}|L{11.4cm}|}
+    \caption{测试用例表 —— TC-001：多格式文档创建、云端同步与 PDF 导出} \label{tab:tc001} \\
+    \hline
+    \textbf{用例编号} & TC-001 \qquad \textbf{对应需求/用例：} UC001 / FR-COM-01, FR-COM-02 \\ \hline
+    \textbf{测试等级} & 系统测试 \qquad \textbf{用例类别：} 正向功能测试 \qquad \textbf{优先级：} P0（最高） \\ \hline
+    \textbf{测试目的} & 验证系统正常创建 \texttt{.docx/.xlsx/.pptx} 文档、自动云端保存、历史版本回溯及导出 PDF 的完整性。 \\ \hline
+    \textbf{预置条件} & 1. 客户端已启动并登录有效账号 \texttt{user\_owner@cqupt.edu.cn}；2. 网络连接正常（带宽 $\ge 10\text{Mbps}$）。 \\ \hline
+    \textbf{输入数据} & 新建类型：Word/Excel/PPT；测试文本：\texttt{"Office SRS 验收测试文本 V1"}；修改文本：\texttt{"V2 更新内容"}。 \\ \hline
+    \textbf{测试步骤} & 
+    1. 点击启动页“新建 $\rightarrow$ Word 空白文档”，输入测试文本 V1 并手动保存；\newline
+    2. 继续输入修改文本 V2，静置等待 65 秒观察状态栏变化；\newline
+    3. 点击“文件 $\rightarrow$ 版本历史”，选择 65 秒前的 V1 快照并点击“恢复”；\newline
+    4. 点击“文件 $\rightarrow$ 导出为 PDF”，保存至本地桌面并打开校验。 \\ \hline
+    \textbf{预期结果\newline（通过准则）} & 
+    1. 成功生成符合 OOXML 标准的文档，加载耗时 $\le 3.0\text{s}$；\newline
+    2. 静置 60 秒后状态栏自动提示“已保存至云端”；\newline
+    3. 恢复后文档正文准确回退至 V1 状态，导出 PDF 排版无乱码。 \\ \hline
+\end{longtable}
+
+\begin{longtable}{|L{3.2cm}|L{11.4cm}|}
+    \caption{测试用例表 —— TC-002：损坏文件及非法格式打开拦截（负面用例）} \label{tab:tc002} \\
+    \hline
+    \textbf{用例编号} & TC-002 \qquad \textbf{对应需求/用例：} UC001 / FR-COM-01 \\ \hline
+    \textbf{测试等级} & 系统测试 \qquad \textbf{用例类别：} 负面异常测试 \qquad \textbf{优先级：} P1（高） \\ \hline
+    \textbf{测试目的} & 验证当用户尝试打开后缀名伪造或文件头字节损坏的异常文件时，系统能够安全拦截并给出明确提示。 \\ \hline
+    \textbf{预置条件} & 本地桌面存在异常测试文件 \texttt{corrupted.docx}（文件头前 64 字节清零）和 \texttt{fake.xlsx}（由可执行文件重命名）。 \\ \hline
+    \textbf{输入数据} & 测试文件路径：\texttt{corrupted.docx} 及 \texttt{fake.xlsx}。 \\ \hline
+    \textbf{测试步骤} & 
+    1. 启动软件，点击“文件 $\rightarrow$ 打开”，选中 \texttt{corrupted.docx} 点击确认；\newline
+    2. 关闭提示弹窗后，再次点击“文件 $\rightarrow$ 打开”，选中 \texttt{fake.xlsx} 点击确认。 \\ \hline
+    \textbf{预期结果\newline（通过准则）} & 
+    两次操作均未引发客户端崩溃，系统均中止加载并弹出提示对话框：“文件格式不受支持或内容已损坏，无法打开”。 \\ \hline
+\end{longtable}
+
+% 【模板提示：请按上述 longtable 表格结构依次补充 TC-003 至 TC-016，完整覆盖 UC001--UC007 的所有正向、负面与边界测试用例】
+
+\subsection{Word 文字处理组件测试用例（对应 UC002 与 UC003）}
+% 在此处插入 TC-004 至 TC-008 测试用例表
+
+\subsection{Excel 电子表格组件测试用例（对应 UC004 与 UC005）}
+% 在此处插入 TC-009 至 TC-012 测试用例表
+
+\subsection{PowerPoint 演示文稿组件与跨组件联动测试用例（对应 UC006 与 UC007）}
+% 在此处插入 TC-013 至 TC-016 测试用例表
+
+% ==================== 第 4 章 团队分工与贡献度评分表 ====================
+\section{项目团队分工与贡献度评分}
+
+本《软件测试用例文档》由小组协作完成，严格按照软件测试生命周期分工，具体成员分工及贡献度评分如表 \ref{tab:team} 所示。
+
+\begin{table}[htbp]
+    \centering
+    \caption{小组成员分工及贡献度评分表}
+    \label{tab:team}
+    \begin{tabular}{C{2.2cm} C{2.6cm} C{2.2cm} L{5.2cm} C{2.0cm}}
+        \toprule
+        \textbf{成员姓名} & \textbf{学号} & \textbf{团队角色} & \textbf{承担具体工作任务} & \textbf{贡献度评分} \\
+        \midrule
+        [组长姓名] & [组长学号] & 测试负责人 & 负责测试架构规划、第 1--2 章撰写、公共模块用例（TC-001--TC-003）及统稿校验。 & 35\% \\
+        \midrule
+        [组员1姓名] & [组员1学号] & 功能测试设计员 & 负责 Word 与 Excel 组件测试用例设计（TC-004--TC-012）及边界值/负面用例补充。 & 33\% \\
+        \midrule
+        [组员2姓名] & [组员2学号] & 集成测试设计员 & 负责 PPT 与跨组件联动测试用例设计（TC-013--TC-016）、附录撰写及交叉评审。 & 32\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% ==================== 附录 大模型辅助写作说明 ====================
+\newpage
+\appendix
+\section*{附录\quad 大模型辅助写作说明}
+\addcontentsline{toc}{section}{附录\quad 大模型辅助写作说明}
+
+\noindent \textbf{AI 工具使用声明：} 本文档 $\square$ 未使用生成式人工智能工具；$\boxtimes$ 使用了生成式人工智能工具。\\
+\textbf{使用工具及版本：} Gemini（2026 版本）+ LaTeX 排版。\\
+\textbf{主要用途：} $\boxtimes$ 提纲讨论 \quad $\boxtimes$ 测试方法应用辅助 \quad $\boxtimes$ 负面用例补充 \quad $\boxtimes$ 语言润色。
+
+\vspace{0.3cm}
+\begin{table}[htbp]
+    \centering
+    \caption{大模型辅助写作具体句子、段落与表格说明表}
+    \label{tab:tc_ai_log}
+    \begin{tabular}{C{2.4cm} C{3.6cm} L{8.2cm}}
+        \toprule
+        \textbf{辅助类型} & \textbf{对应文档具体位置} & \textbf{具体辅助过程与人工修正说明} \\
+        \midrule
+        测试架构与追踪矩阵 & 第 2.1 节与第 2.2 节表 \ref{tab:trace} & 借助大模型对照 SRS V1.0 的 7 个核心用例梳理双向追踪矩阵，系统化应用等价类划分、边界值分析与场景法；组长人工核对了验收准则与用例编号的映射一致性。 \\
+        边界与负面用例扩展 & 第 3.1 节表 \ref{tab:tc002} 及后续负面用例 & 借助大模型依据边界值分析法补充了损坏文件头拦截、连续输错密码锁定等异常场景，成员人工补充了具体测试数据与操作步骤。 \\
+        预期结果确定性润色 & 第 3 章各测试用例表“预期结果”栏 & 将口语化描述改写为可客观验证的精确通过准则与具体系统弹窗提示文案。 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\end{document}

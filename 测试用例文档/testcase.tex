@@ -1,0 +1,1349 @@
+% !TEX program = xelatex
+\documentclass[UTF8, zihao=-4, a4paper, oneside]{ctexart}
+
+% ==================== 1. 基础宏包与页面设置 ====================
+\usepackage[top=2.54cm, bottom=2.54cm, left=3.0cm, right=3.0cm]{geometry}
+\usepackage{fontspec}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{eso-pic}      % 封面背景水印
+\usepackage{booktabs}     % 三线表
+\usepackage{longtable}    % 跨页测试用例表
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds,calc}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+% ==================== 2. 字体与行距硬性规范 ====================
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Courier New}
+\onehalfspacing
+\setlength{\parindent}{2\ccwd}
+\setlength{\parskip}{0pt}
+\xeCJKsetup{AutoFakeBold=true}
+
+\DeclareCaptionFont{kaishu}{\kaishu}
+\DeclareCaptionFont{xiaowu}{\zihao{-5}}
+\captionsetup{
+    font={xiaowu, kaishu},
+    labelsep=quad
+}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+
+% ==================== 3. 图表编号与标题格式 ====================
+\definecolor{deepblue}{HTML}{1F4E79}
+\definecolor{midblue}{HTML}{2E75B6}
+\definecolor{paleblue}{HTML}{E9F1F8}
+\definecolor{linegray}{HTML}{6B7A88}
+\definecolor{accent}{HTML}{C0504D}
+
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\renewcommand{\thesection}{第\chinese{section}章}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
+\renewcommand{\thefigure}{\arabic{section}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{section}.\arabic{table}}
+
+\titleformat{\section}
+  {\centering\heiti\zihao{3}}
+  {第\chinese{section}章}{1em}{}
+\titlespacing*{\section}{0pt}{18pt}{12pt}
+
+\titleformat{\subsection}
+  {\heiti\zihao{4}}
+  {\thesubsection}{0.8em}{}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+
+\titleformat{\subsubsection}
+  {\heiti\zihao{-4}}
+  {\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+
+% 页眉页脚
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\kaishu\zihao{5} Office 综合办公软件套件软件测试用例文档}
+\fancyfoot[C]{\zihao{-5} \thepage}
+\setlength{\headheight}{13pt}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% 自定义列类型
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\tcrow}[2]{\textbf{#1} & #2 \\ \hline}
+
+% 测试用例表统一环境：fields = 两列
+\newenvironment{tctable}[2]{%
+  \begin{longtable}{|L{2.5cm}|L{11.9cm}|}
+  \caption{#1}\label{#2}\\
+  \hline
+  \endfirsthead
+  \multicolumn{2}{@{}l}{\kaishu\zihao{-5}（续表）}\\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+}{%
+  \end{longtable}%
+}
+
+\begin{document}
+
+% ==================== 封面 ====================
+\begin{titlepage}
+    \AddToShipoutPictureBG*{%
+        \AtPageCenter{%
+            \makebox(0,0){\includegraphics[width=0.78\paperwidth]{封面_校名水印.png}}%
+        }%
+    }
+
+    \begin{flushright}
+        \songti\zihao{-4}
+        \begin{tabular}{ll}
+            文档编号： & CQUPT-TC-2026-OFFICE \\
+            文档版本： & V1.0 \\
+            成\qquad 绩： & \underline{\hspace{3cm}} \\
+            教师签名： & \underline{\hspace{3cm}} \\
+        \end{tabular}
+    \end{flushright}
+
+    \vspace{0.8cm}
+    \begin{center}
+        \includegraphics[width=0.65\textwidth]{封面_校名红字.png}
+
+        \vspace{1.0cm}
+        {\heiti\zihao{2} 《技术文档写作》课程大作业}
+
+        \vspace{0.6cm}
+        {\heiti\zihao{-1} Office 综合办公软件套件\\软件测试用例文档}
+    \end{center}
+
+    \vspace{1.2cm}
+    \begin{center}
+        \songti\zihao{4}
+        \renewcommand{\arraystretch}{1.55}
+        \begin{tabular}{rc}
+            \textbf{学年学期：} & \underline{\makebox[7.5cm][c]{2026--2027 学年第一学期}} \\
+            \textbf{课程名称：} & \underline{\makebox[7.5cm][c]{技术文档写作}} \\
+            \textbf{学生学院：} & \underline{\makebox[7.5cm][c]{计算机科学与技术学院}} \\
+            \textbf{专业班级：} & \underline{\makebox[7.5cm][c]{软件工程 Z1312603 班}} \\
+            \textbf{小组组长：} & \underline{\makebox[7.5cm][c]{贺康华（2026220168）}} \\
+            \textbf{小组成员：} & \underline{\makebox[7.5cm][c]{【组员一：姓名 / 学号】}} \\
+             & \underline{\makebox[7.5cm][c]{【组员二：姓名 / 学号】}} \\
+            \textbf{指导教师：} & \underline{\makebox[7.5cm][c]{蒋敉}} \\
+            \textbf{完成日期：} & \underline{\makebox[7.5cm][c]{2026 年 12 月 14 日}} \\
+        \end{tabular}
+    \end{center}
+
+    \vfill
+    \begin{center}
+        {\songti\zihao{4}\textbf{重庆邮电大学教务处制}}
+    \end{center}
+\end{titlepage}
+
+% ==================== 文档版本修订记录 ====================
+\thispagestyle{empty}
+\begin{center}
+    {\heiti\zihao{3} 文档版本修订记录}
+\end{center}
+\vspace{0.5cm}
+\begin{table}[H]
+    \centering
+    \zihao{5}
+    \begin{tabular}{C{1.9cm} C{2.7cm} L{6.2cm} C{2.6cm}}
+        \toprule
+        \textbf{版本号} & \textbf{修订日期} & \textbf{修订内容说明} & \textbf{编写/修订人} \\
+        \midrule
+        V0.1 & 2026-12-01 & 确定测试策略、黑盒设计方法、用例编号规则与优先级定义 & 贺康华 \\
+        V0.5 & 2026-12-08 & 完成 UC001--UC007 全部测试用例初稿，共 33 条 & 全体组员 \\
+        V0.9 & 2026-12-12 & 依据 SRS V1.0 的 AC-01--AC-10 重校追踪矩阵；删除无需求出处的密码与图片体积条目，提示文案逐字对齐 SRS & 贺康华 \\
+        V1.0 & 2026-12-14 & 补充测试环境、缺陷分级与通过判定，完成附录与全文格式核查，定稿 & 全体组员 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\newpage
+
+% ==================== 目录 ====================
+\thispagestyle{empty}
+\renewcommand{\contentsname}{\centering\heiti\zihao{3} 目\qquad 录}
+\setcounter{tocdepth}{2}
+\tableofcontents
+\newpage
+
+\setcounter{page}{1}
+
+% ==================== 第 1 章 引言 ====================
+\section{引言}
+
+\subsection{编写目的与测试目的}
+本文档是《Office 综合办公软件套件软件需求规格说明书（SRS V1.0）》的下游文档，依据 SRS 第 3 章功能需求、第 4 章用例规约与第 5 章验收准则编制，用于规定该系统在交付前必须执行的系统测试活动。
+
+文档的直接使用者是测试执行人员与项目验收人。对测试执行人员，本文档给出可直接照做的预置条件、输入数据与操作步骤；对验收人，本文档给出每一条用例对应的、可客观判定的通过准则。因此本文档承担三项职责：其一，把 SRS 中以文字表述的需求转化为可执行、可复现的验证动作；其二，以双向追踪矩阵证明 7 个核心用例与 10 条验收准则全部被覆盖；其三，为缺陷判定提供统一的判定尺度，避免“功能可用”与“功能合格”之间的口径分歧。
+
+测试目的可归纳为四条：验证三大组件与公共底座的功能行为符合 SRS 的基本路径描述；验证异常路径规定的拦截行为与提示文案逐字一致；验证 SRS 表 3-2 所列量化性能指标在推荐配置下达标；验证跨组件链接数据等集成能力在端到端场景下可用。
+
+\subsection{测试范围}
+
+\subsubsection{纳入测试范围}
+本次测试面向系统级黑盒行为，按 SRS 的模块划分确定四条测试主线，覆盖关系如表 \ref{tab:scope} 所示。
+
+\begin{table}[H]
+    \centering
+    \caption{测试范围与需求、用例的覆盖关系表}
+    \label{tab:scope}
+    \zihao{5}
+    \begin{tabular}{C{3.0cm} L{7.9cm} C{3.4cm}}
+        \toprule
+        \textbf{测试主线} & \textbf{纳入测试的功能点} & \textbf{对应用例} \\
+        \midrule
+        公共基础与云端协同 & 四格式文件新建/打开/保存/导出；损坏文件拦截；60 秒增量保存与版本回溯；离线缓存与冲突处理；三档权限控制 & UC001 \\
+        \midrule
+        Word 文字处理 & 1--9 级标题样式与批量更新；自动目录生成与更新；修订模式与批注往来；只读状态下的审阅拦截 & UC002、UC003 \\
+        \midrule
+        Excel 电子表格 & 五类单元格录入；公式与内置函数；三类标准错误码；循环引用检测；筛选排序与条件格式；数据透视表与图表刷新 & UC004、UC005 \\
+        \midrule
+        PowerPoint 及跨组件联动 & 母版与版式批量应用；动画时序编排与预览；Excel 图表链接嵌入与刷新；双屏演示者视图放映 & UC006、UC007 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{排除测试范围}
+以下内容不在本文档的测试范围内，其结论不作为本次验收依据：
+\begin{enumerate}[label=(\arabic*), noitemsep, topsep=2pt]
+    \item 底层 C++ 渲染引擎与 OOXML 解析模块的白盒单元测试，该部分由开发方以 JUnit 5 与静态分析工具自行保证；
+    \item 操作系统剪贴板驱动、字体回退等第三方平台能力的内部实现，仅在集成层面验证其对外可观测结果；
+    \item 服务端集群的硬件压测、灾备切换与数据库主从同步，属运维验收范畴；
+    \item 移动端与浏览器端的适配性测试，SRS 未对这两类终端提出功能需求。
+\end{enumerate}
+
+\subsection{测试执行关注问题与约束}
+测试执行者在下述五个方面必须保持一致，否则结果不可比、不可复现。
+
+\begin{enumerate}[label=(\arabic*), noitemsep, topsep=2pt]
+    \item \textbf{环境一致性}：功能类用例必须在表 \ref{tab:env} 的“基准环境”下执行；凡涉及响应时间的用例，必须在“性能环境”下单独执行，且执行前关闭除被测软件外的全部常驻程序，每个时间指标连续测量 5 次取中位数。
+    \item \textbf{账号与权限准备}：权限类用例必须准备三个互不相同的账号（所有者、可批注协作者、仅查看访客），不得在同一账号上通过切换角色模拟，否则权限缓存会导致假通过。
+    \item \textbf{状态还原}：涉及版本回溯、离线补传、权限变更的用例执行完毕后，必须清理本地缓存目录、退出并重新登录，确认云端版本号已递增后再执行下一条用例。
+    \item \textbf{提示文案逐字比对}：SRS 对异常路径规定了确切的提示语，执行负面用例时必须以 SRS 原文为基准逐字比对，标点与措辞不同即记为缺陷，不得以“提示合理”替代“文案一致”。
+    \item \textbf{时间与网络基准}：性能测量前须校准客户端与服务器时钟偏差不超过 1 秒；涉及同步延迟的用例，网络往返时延必须稳定在 $50\,\text{ms}$ 以内，测量期间不得有后台下载任务。
+\end{enumerate}
+
+\subsection{术语、定义和缩略语}
+本文档使用的术语与缩略语如表 \ref{tab:terms} 所示。同一术语在全文只有一种含义，与 SRS 第 1.3 节的定义保持一致。
+
+\begin{table}[H]
+    \centering
+    \caption{术语、定义与缩略语对照表}
+    \label{tab:terms}
+    \zihao{5}
+    \begin{tabular}{C{2.6cm} L{12.0cm}}
+        \toprule
+        \textbf{术语/缩略语} & \textbf{定义} \\
+        \midrule
+        测试用例（TC） & 为验证某一需求而设计的一组预置条件、输入数据、操作步骤与预期结果的集合，以 TC 加三位序号唯一标识。 \\
+        预置条件 & 执行用例前系统与环境必须已具备的状态，不满足时该用例的结论无效。 \\
+        通过准则 & 判定用例执行结果为“通过”的客观依据，必须可观测、可计数或可计时，不使用“正常”“合理”等定性表述。 \\
+        正向功能测试 & 以合法输入沿 SRS 基本路径或备选路径执行，验证系统完成预期功能的用例类别。 \\
+        负面异常测试 & 以非法输入、越权操作或异常环境触发 SRS 异常路径，验证系统拦截行为与提示文案的用例类别。 \\
+        边界值测试 & 在需求规定的量化阈值及其邻域取值，验证系统在临界点行为的用例类别。 \\
+        等价类划分 & 把输入域划分为若干子集，同一子集内任取一值对揭露缺陷的效果等价，据此减少用例数量的设计方法。 \\
+        场景法 & 以用例规约的基本流、备选流、异常流为线索组织操作序列的设计方法。 \\
+        优先级 & 用例的执行次序权重，P0 为阻断级、P1 为主要级、P2 为次要级，定义见表 \ref{tab:prio}。 \\
+        SRS & Software Requirements Specification，软件需求规格说明书，本文档的上游依据。 \\
+        FR / AC / UC & 功能需求编号 / 验收准则编号 / 用例编号，三者与 TC 构成双向追踪关系。 \\
+        OOXML & Office Open XML，\texttt{.docx}、\texttt{.xlsx}、\texttt{.pptx} 的底层文件格式标准。 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{参考资料}
+\begin{enumerate}[label={[\arabic*]}, noitemsep, topsep=2pt]
+    \item 重庆邮电大学. Office 综合办公软件套件软件需求规格说明书（SRS V1.0）[Z]. 2026.
+    \item GB/T 8567-2006, 计算机软件文档编制规范 [S]. 北京: 中国标准出版社, 2006.
+    \item GB/T 15532-2008, 计算机软件测试规范 [S]. 北京: 中国标准出版社, 2008.
+    \item 蒋敉. 《技术文档写作》第六章讲义: 软件测试文档写作 [Z]. 重庆: 重庆邮电大学, 2026.
+    \item ISTQB. Certified Tester Foundation Level Syllabus v4.0 [S]. 2023.
+\end{enumerate}
+
+% ==================== 第 2 章 测试设计方法 ====================
+\section{测试设计方法与需求追踪}
+
+\subsection{测试策略与测试等级}
+本系统采用以黑盒为主的系统测试策略。选择依据是 SRS 的全部需求均以“系统必须……”的对外可观测行为表述，未对内部模块结构作约束，因此测试对象是完整的客户端与云端服务组合，而不是单个函数或类。测试在开发方完成集成后、交付验收前执行，对应 V 模型右侧的“系统测试”层级，不替代开发方的单元测试与集成测试。
+
+测试分两轮。第一轮为功能轮，执行全部 P0 与 P1 用例，目标是暴露功能缺失与异常路径未实现的问题；第二轮为性能与回归轮，执行 P2 用例及第一轮发现缺陷的回归用例，目标是在推荐配置下核定 SRS 表 3-2 的九项量化指标。两轮均以本文档为唯一执行依据，不在执行过程中临时增删步骤。
+
+\subsection{测试用例设计方法}
+本文档的用例不是按界面菜单逐项罗列，而是由四种方法从 SRS 推导得到，推导路径如图 \ref{fig:flow} 所示。
+
+\textbf{（1）场景法}：以 SRS 第 4.2 节 7 份用例规约为输入，每条基本路径转化为一条正向用例的主干；每条备选路径并入正向用例的可选步骤；每条异常路径（E1--E3）单独转化为一条负面用例。七个用例共给出 21 条异常路径，全部有对应用例，这是本文档负面用例占比达到 45\% 的直接原因。
+
+\textbf{（2）等价类划分}：对每一处输入域划分有效类与无效类。例如文件格式的有效类为 \texttt{.docx/.xlsx/.pptx/.pdf}，无效类为可执行文件改名、文件头损坏、纯文本改后缀三种；权限的有效类为三档合法权限，无效类为越权直链访问；批注内容的无效类为空串、纯空格与纯换行三种。
+
+\textbf{（3）边界值分析}：只在 SRS 给出了明确数值的位置取边界，包括 60 秒保存周期（59 秒、61 秒）、50MB 加载上限、500MB 单文件下限、30 个历史版本、5\,000 条修订、10 万字目录、10 万行 $\times$ 20 列重算、300 种内置函数、50 页母版同步。凡 SRS 未给出数值的位置不设边界用例，避免凭空构造阈值。
+
+\textbf{（4）错误推测}：依据 PPT 第三章归纳的四类常见问题（描述设计细节、写成解决方案、大量否定语、使用模糊词）反向检查需求的可测性，并在用例中固定检查点。例如 SRS 写“状态栏切换为‘已保存至云端’”，则用例必须核对该文案，而不是核对“保存成功”这类模糊判断。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  bx/.style={draw=deepblue,fill=paleblue!60,rounded corners=2pt,text width=5.4cm,minimum height=0.85cm,align=center,font=\scriptsize,inner sep=2pt},
+  dc/.style={draw=accent,fill=accent!8,diamond,aspect=2.4,text width=2.4cm,align=center,font=\scriptsize,inner sep=1pt},
+  ar/.style={draw=linegray,line width=0.5pt,-{Stealth[length=1.6mm]}},
+  fb/.style={draw=linegray,dashed,line width=0.5pt,-{Stealth[length=1.6mm]}}
+]
+\node[bx] (n1) at (0,0) {SRS V1.0 需求基线与用例规约};
+\node[bx] (n2) at (0,-1.5) {按场景法/等价类/边界值设计用例};
+\node[bx] (n3) at (0,-3.0) {用例同行评审：可执行、可追溯、负面充分};
+\node[dc] (d1) at (0,-4.7) {评审通过？};
+\node[bx] (n4) at (0,-6.4) {按 P0$\rightarrow$P2 顺序执行并记录实测值};
+\node[bx] (n5) at (0,-7.9) {实测结果与通过准则逐项比对};
+\node[dc] (d2) at (0,-9.6) {结果一致？};
+\node[bx] (n6) at (0,-11.1) {判定通过，登记用例执行记录};
+\node[bx] (n7) at (6.2,-9.6) {缺陷登记与分级（A/B/C/D）};
+\node[bx] (n8) at (6.2,-7.9) {修复后执行回归，重跑关联用例};
+
+\draw[ar] (n1) -- (n2);
+\draw[ar] (n2) -- (n3);
+\draw[ar] (n3) -- (d1);
+\draw[ar] (d1) -- node[right,font=\tiny]{是} (n4);
+\draw[ar] (n4) -- (n5);
+\draw[ar] (n5) -- (d2);
+\draw[ar] (d2) -- node[right,font=\tiny]{是} (n6);
+\draw[ar] (d2) -- node[above,font=\tiny]{否} (n7);
+\draw[ar] (n7) -- (n8);
+\draw[fb] (n8.north) -- ++(0,0.6) -| (n4.east);
+\draw[fb] (d1.west) -- ++(-1.6,0) node[above,font=\tiny,pos=0.4]{否} |- (n2.west);
+\end{tikzpicture}
+\caption{测试用例设计、执行与缺陷闭环流程图}
+\label{fig:flow}
+\end{figure}
+
+\subsection{用例类别与优先级定义}
+优先级不是对功能重要性的主观排序，而是按“该需求被破坏后对用户任务的阻断程度”与“需求在 SRS 中的覆盖广度”两项判据确定，定义见表 \ref{tab:prio}。
+
+\begin{table}[H]
+    \centering
+    \caption{测试用例类别与优先级判定标准表}
+    \label{tab:prio}
+    \zihao{5}
+    \begin{tabular}{C{2.9cm} L{11.6cm}}
+        \toprule
+        \textbf{等级/类别} & \textbf{判定标准与执行要求} \\
+        \midrule
+        P0（阻断级） & 需求被破坏后用户无法完成主任务，或涉及数据损坏与丢失。必须在第一轮全部执行，任一条不通过即中止该模块后续用例，先修复再继续。 \\
+        P1（主要级） & 需求被破坏后用户可绕行但体验显著受损，或属于 SRS 明确规定的异常拦截。第一轮执行，允许带缺陷进入第二轮。 \\
+        P2（次要级） & 极端输入、低频操作或纯提示类行为。第二轮执行，可在资源不足时降级为抽测，但不得整体跳过。 \\
+        正向功能测试 & 沿基本路径或备选路径执行，验证功能完成度与结果正确性。 \\
+        负面异常测试 & 触发异常路径或越权操作，验证拦截动作、提示文案与数据保全。 \\
+        边界值测试 & 在量化阈值及其邻域取值，验证临界点的通过/拒绝是否正确。 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{需求与测试用例双向追踪矩阵}
+追踪矩阵是本文档的核心控制表。正向查表可由 UC 找到覆盖它的全部 TC，反向查表可由任一 TC 追溯到它验证的 FR 与 AC。矩阵中不出现无需求出处的用例，也不出现无用例覆盖的需求；SRS 中 AC-01--AC-10 十条准则全部落入矩阵，“覆盖情况”一列逐条标注。
+
+\begin{table}[H]
+    \centering
+    \caption{SRS 核心用例、功能需求、验收准则与测试用例追踪矩阵}
+    \label{tab:trace}
+    \zihao{5}
+    \begin{tabular}{C{1.3cm} C{2.5cm} C{2.6cm} L{7.8cm}}
+        \toprule
+        \textbf{用例} & \textbf{功能需求} & \textbf{验收准则} & \textbf{覆盖测试用例（编号与类别）} \\
+        \midrule
+        UC001 & FR-COM-01 & AC-01 & \texttt{TC-001}（正向）、\texttt{TC-002}（负面）、\texttt{TC-006}（边界） \\
+         & FR-COM-02 & AC-02 & \texttt{TC-003}（正向）、\texttt{TC-004}（负面） \\
+         & FR-COM-03 & AC-03 & \texttt{TC-005}（正向），越权分支见 \texttt{TC-013} \\
+        \midrule
+        UC002 & FR-WRD-01/02 & AC-04 & \texttt{TC-007}（正向）、\texttt{TC-008}（负面）、\texttt{TC-009}（负面）、\texttt{TC-010}（边界） \\
+        \midrule
+        UC003 & FR-WRD-03 & AC-05 & \texttt{TC-011}（正向）、\texttt{TC-012}（正向）、\texttt{TC-013}（负面）、\texttt{TC-014}（负面）、\texttt{TC-015}（边界） \\
+        \midrule
+        UC004 & FR-XLS-01 & AC-06 & \texttt{TC-016}（正向）、\texttt{TC-017}（负面）、\texttt{TC-018}（负面）、\texttt{TC-019}（边界） \\
+        \midrule
+        UC005 & FR-XLS-03 & AC-07 & \texttt{TC-020}（正向）、\texttt{TC-021}（正向）、\texttt{TC-022}（负面）、\texttt{TC-023}（负面） \\
+        \midrule
+        UC006 & FR-PPT-01/02 & AC-08 & \texttt{TC-024}（正向）、\texttt{TC-025}（正向）、\texttt{TC-026}（负面）、\texttt{TC-027}（负面）、\texttt{TC-028}（边界） \\
+        \midrule
+        UC007 & FR-PPT-03 & AC-09 & \texttt{TC-029}（正向）、\texttt{TC-030}（正向）、\texttt{TC-031}（负面）、\texttt{TC-032}（负面）、\texttt{TC-033}（负面） \\
+        \midrule
+        全模块 & 表 3-2 性能指标 & AC-10 & \texttt{TC-006}、\texttt{TC-019}、\texttt{TC-020}、\texttt{TC-028}、\texttt{TC-030} 兼作性能测量点 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+覆盖率统计与用例分布见表 \ref{tab:cover} 与图 \ref{fig:dist}。需求覆盖率达到 100\%，负面用例 15 条，占全部用例的 45.5\%，满足评分要点中“包含充分负面用例”的要求。
+
+\begin{table}[H]
+    \centering
+    \caption{需求覆盖率与用例构成统计表}
+    \label{tab:cover}
+    \zihao{5}
+    \begin{tabular}{C{4.1cm} C{2.9cm} C{2.5cm} L{4.2cm}}
+        \toprule
+        \textbf{统计项} & \textbf{已覆盖/总数} & \textbf{覆盖率} & \textbf{说明} \\
+        \midrule
+        核心用例 UC001--UC007 & 7 / 7 & 100\% & 每个用例至少 4 条测试用例 \\
+        功能需求 FR-COM/WRD/XLS/PPT & 12 / 12 & 100\% & 无遗漏需求 \\
+        验收准则 AC-01--AC-10 & 10 / 10 & 100\% & 逐条落入表 \ref{tab:trace} \\
+        量化性能指标（表 3-2） & 9 / 9 & 100\% & 五项时间指标单独测量 \\
+        测试用例总数 & 33 条 & — & 正向 13、负面 15、边界 5 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.35cm,y=0.52cm,font=\scriptsize]
+  % 坐标轴与网格
+  \foreach \y in {0,1,2,3,4,5,6} {
+    \draw[linegray!35,line width=0.3pt] (0.35,\y) -- (7.65,\y);
+    \node[left,font=\tiny] at (0.35,\y) {\y};
+  }
+  \draw[linegray,line width=0.5pt] (0.35,0) -- (7.65,0);
+  % 堆叠柱
+  \foreach \i/\p/\n/\b in {1/3/2/1, 2/1/2/1, 3/2/2/1, 4/1/2/1, 5/2/2/0, 6/2/2/1, 7/2/3/0} {
+    \fill[deepblue!70] (\i-0.2,0) rectangle (\i+0.2,\p);
+    \fill[accent!65] (\i-0.2,\p) rectangle (\i+0.2,\p+\n);
+    \fill[linegray!40] (\i-0.2,\p+\n) rectangle (\i+0.2,\p+\n+\b);
+    \pgfmathtruncatemacro{\tt}{\p+\n+\b}
+    \node[above,font=\tiny] at (\i,\p+\n+\b) {\tt};
+    \node[below,font=\tiny] at (\i,0) {UC00\i};
+  }
+  % 图例
+  \fill[deepblue!70] (5.55,5.9) rectangle (5.85,6.35);
+  \node[right,font=\tiny] at (5.9,6.1) {正向};
+  \fill[accent!65] (6.35,5.9) rectangle (6.65,6.35);
+  \node[right,font=\tiny] at (6.7,6.1) {负面};
+  \fill[linegray!40] (7.05,5.9) rectangle (7.35,6.35);
+  \node[right,font=\tiny] at (7.4,6.1) {边界};
+\end{tikzpicture}
+\caption{各核心用例的测试用例数量与类别分布}
+\label{fig:dist}
+\end{figure}
+
+\subsection{测试环境与测试数据}
+功能类用例统一在表 \ref{tab:env} 的基准环境下执行；性能类用例切换到性能环境，两套环境的客户端配置不同，结论不可互相引用。测试数据使用表 \ref{tab:sample} 的固定样本集，样本编号在用例中被直接引用，保证任一条用例可由他人独立复现。
+
+\begin{table}[H]
+    \centering
+    \caption{测试环境配置表}
+    \label{tab:env}
+    \zihao{5}
+    \begin{tabular}{C{2.2cm} C{5.6cm} C{6.0cm}}
+        \toprule
+        \textbf{项目} & \textbf{基准环境（功能类用例）} & \textbf{性能环境（时间指标用例）} \\
+        \midrule
+        客户端 & Windows 11 64 位；四核 2.8\,GHz；16\,GB 内存；SSD；$1920\times1080$ & 同基准环境，且关闭全部常驻程序与后台更新 \\
+        被测版本 & Office 套件 V1.0（构建号 2026.12.10） & 同基准环境 \\
+        云端服务 & 测试集群，MySQL 8.0 主从 + Redis 7 & 同基准环境，网络往返时延 $\le 50\,\text{ms}$ \\
+        网络 & 下行 50\,Mbps & 下行 50\,Mbps，测量期间无其他流量 \\
+        账号 & 所有者、可批注协作者、仅查看访客各 1 个 & 50 个并发测试账号（AC-10 用） \\
+        辅助工具 & 秒表（精度 0.01\,s）、录屏、MD5 校验工具、抓包工具 & 秒表、JMeter 5.5、录屏 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{固定测试样本清单}
+    \label{tab:sample}
+    \zihao{5}
+    \begin{tabular}{C{2.0cm} L{6.4cm} C{5.2cm}}
+        \toprule
+        \textbf{样本编号} & \textbf{样本内容} & \textbf{用途} \\
+        \midrule
+        SM-01 & 长文档\_10万字.docx，含 1--9 级标题 320 个 & TC-007、TC-010 \\
+        SM-02 & 文档\_50MB.docx，正文 50\,MB 纯文本 & TC-001、TC-019 对照 \\
+        SM-03 & 文档\_500MB.xlsx，500\,MB 数据 & TC-006 \\
+        SM-04 & \texttt{corrupted.docx}，文件头前 64 字节清零 & TC-002 \\
+        SM-05 & \texttt{fake.xlsx}，由可执行文件改名而来 & TC-002 \\
+        SM-06 & 无标题样式.docx，正文使用“正文”样式 & TC-008 \\
+        SM-07 & 受保护.docx，目录域被文档保护锁定 & TC-009 \\
+        SM-08 & 数据\_10万行20列.xlsx，首行字段名唯一 & TC-019、TC-020 \\
+        SM-09 & 含合并单元格.xlsx & TC-022 \\
+        SM-10 & 演示\_50页超清.pptx，每页含 2 张高清图 & TC-024、TC-028 \\
+        SM-11 & 源工作簿.xlsx，含柱状图与 3 个数据系列 & TC-029、TC-031 \\
+        SM-12 & 审阅稿.docx，含批注与 200 条修订 & TC-011、TC-012 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{通过判定与缺陷分级}
+一条用例只有在全部预期结果同时满足时才判定为“通过”；部分满足记为“不通过”，不得记为“基本通过”。涉及时间的指标以连续 5 次测量的中位数为准，中位数不达标即判不通过，允许在报告中附上最大最小值作为参考。
+
+缺陷按对用户任务的影响分为四级，级别决定修复时限与是否阻断发布，见表 \ref{tab:defect}。凡与 SRS 提示文案不一致的缺陷，一律定为 B 级，理由是文案本身是需求的一部分，且用户可感知。
+
+\begin{table}[H]
+    \centering
+    \caption{缺陷等级与处置要求表}
+    \label{tab:defect}
+    \zihao{5}
+    \begin{tabular}{C{2.0cm} L{8.2cm} C{3.2cm}}
+        \toprule
+        \textbf{缺陷等级} & \textbf{判定标准} & \textbf{处置要求} \\
+        \midrule
+        A（致命） & 数据丢失或损坏、客户端崩溃、越权可写入、核心流程完全不可用 & 立即阻断发布，24 小时内修复 \\
+        B（严重） & 功能结果错误、异常路径未拦截、提示文案与 SRS 不一致、时间指标超限 & 发布前必须修复并回归 \\
+        C（一般） & 非核心功能异常、次要交互缺陷，存在可行绕行方案 & 可在下一版本修复，需登记 \\
+        D（轻微） & 界面错位、措辞不当但不影响判定、日志信息冗余 & 择期修复 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% ==================== 第 3 章 核心功能测试用例表 ====================
+\section{核心功能测试用例表}
+
+本章按 SRS 的模块顺序给出 33 条测试用例。每条用例采用统一的两栏结构，字段依次为：用例编号与对应需求、测试等级与用例类别及优先级、测试目的、预置条件、输入数据、测试步骤、预期结果（通过准则）。其中“预期结果”一栏的文字与 SRS 的提示文案、量化指标逐字对应，执行时照此判定，不作解释性放宽。
+
+\subsection{公共基础与云端协同模块（对应 UC001）}
+
+\begin{tctable}{测试用例表 —— TC-001：四格式文件新建、保存、导出与加载验收}{tab:tc001}
+\tcrow{用例编号}{TC-001 \quad 对应需求：FR-COM-01 \quad 对应用例：UC001 \quad 验收准则：AC-01}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：正向功能测试 \quad 优先级：P0（阻断级）}
+\tcrow{测试目的}{验证系统能够新建、保存 \texttt{.docx}、\texttt{.xlsx}、\texttt{.pptx} 三格式文件并导出 PDF，导出件可被对应组件重新打开且内容无缺失；同时核定 50\,MB 文档的加载时间指标。}
+\tcrow{预置条件}{1. 已用所有者账号登录客户端；2. 基准环境（表 \ref{tab:env}）；3. 本地桌面具备写权限；4. 样本 SM-02 已就位。}
+\tcrow{输入数据}{新建类型：Word / Excel / PowerPoint；测试文本：\texttt{Office TC 四格式验证 V1}；样本：SM-02（文档\_50MB.docx）。}
+\tcrow{测试步骤}{1. 启动页选择“新建→Word 空白文档”，输入测试文本后按 \texttt{Ctrl+S} 保存为 tc\_四格式.docx；\newline
+2. 重复步骤 1 分别新建 Excel 与 PowerPoint 文件并保存；\newline
+3. 对三份文件依次执行“文件→导出为 PDF”，保存至桌面新建目录；\newline
+4. 用对应组件逐一重新打开三份原生文件与三份 PDF，核对文本与页数；\newline
+5. 双击 SM-02，用秒表记录从双击到正文可编辑的耗时，连续 5 次取中位数。}
+\tcrow{预期结果\newline（通过准则）}{1. 三种格式文件均生成，文件体积大于 0，双击可被对应组件识别并正常打开；\newline
+2. 三份 PDF 页数与原生文件一致，中文无乱码、无缺字、无表格错位；\newline
+3. 重新打开后正文与保存前逐字一致，无字符丢失；\newline
+4. SM-02 加载耗时中位数 $\le 3.0$\,s；\newline
+5. 全过程无异常弹窗、无进程崩溃。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-002：损坏文件与伪造格式的打开拦截}{tab:tc002}
+\tcrow{用例编号}{TC-002 \quad 对应需求：FR-COM-01 \quad 对应用例：UC001（异常路径 E1） \quad 验收准则：AC-01}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：负面异常测试 \quad 优先级：P1（主要级）}
+\tcrow{测试目的}{验证系统面对文件头损坏与后缀名伪造的非法输入时能够终止加载、给出规定提示，并保证原文件不被修改。}
+\tcrow{预置条件}{1. 样本 SM-04（\texttt{corrupted.docx}，文件头前 64 字节清零）与 SM-05（\texttt{fake.xlsx}，由可执行文件改名而来）就位；2. 已用校验工具记录两文件 MD5；3. 已将另一份合法文档置于同一目录作为对照。}
+\tcrow{输入数据}{测试文件：\texttt{corrupted.docx}、\texttt{fake.xlsx}；对照文件：合法文档.docx。}
+\tcrow{测试步骤}{1. 点击“文件→打开”，选中 \texttt{corrupted.docx} 并确认；\newline
+2. 截图记录弹窗文案，关闭弹窗；\newline
+3. 再次“文件→打开”，选中 \texttt{fake.xlsx} 并确认，记录弹窗文案；\newline
+4. 打开对照文件，确认客户端仍可正常工作；\newline
+5. 重新计算两份异常文件的 MD5 并与执行前比对。}
+\tcrow{预期结果\newline（通过准则）}{1. 两次操作均中止加载，未渲染任何正文内容；\newline
+2. 两次弹窗文案逐字为“文件格式不受支持或已损坏，无法打开”，不得出现“内容已损坏”“文件有误”等改写；\newline
+3. 客户端未崩溃，关闭弹窗后可正常打开对照文件；\newline
+4. 两份异常文件 MD5 与执行前完全一致，文件时间戳未被刷新。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-003：60 秒增量保存与历史版本回溯}{tab:tc003}
+\tcrow{用例编号}{TC-003 \quad 对应需求：FR-COM-02 \quad 对应用例：UC001（基本路径与备选路径 4a） \quad 验收准则：AC-02}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：正向功能测试 \quad 优先级：P0（阻断级）}
+\tcrow{测试目的}{验证自动保存周期、增量记录条数、历史版本容量与恢复动作的前置快照机制。}
+\tcrow{预置条件}{1. 所有者账号已登录；2. 目标文档已在云端创建并至少保存 1 次；3. 该文档已预先积累 30 个历史版本（用于容量核定）；4. 状态栏可显示保存状态。}
+\tcrow{输入数据}{编辑内容：\texttt{V1 段落}、\texttt{V2 段落}、\texttt{V3 段落}；静置时长：65\,s、130\,s。}
+\tcrow{测试步骤}{1. 输入“V1 段落”，按 \texttt{Ctrl+S} 保存，记录当前版本号；\newline
+2. 追加输入“V2 段落”，启动秒表静置，记录状态栏由“未保存”变为“已保存至云端”的时刻；\newline
+3. 再追加“V3 段落”，继续静置 130\,s；\newline
+4. 打开“文件→版本历史”，统计条目数量与新增增量记录条数；\newline
+5. 选择步骤 2 对应的快照，点击“恢复”，记录恢复前是否自动生成当前版本快照；\newline
+6. 检查恢复后的正文，并确认“V3 段落”仍可在版本历史中找回。}
+\tcrow{预期结果\newline（通过准则）}{1. 状态栏在 $60\pm5$\,s 内由“未保存”切换为“已保存至云端”；\newline
+2. 3 分 15 秒静置期间产生不少于 3 条增量保存记录；\newline
+3. 版本历史条目数不少于 30 条；\newline
+4. 执行恢复前系统先生成当前版本快照，版本号递增 1；\newline
+5. 恢复后正文逐字为“V1 段落 V2 段落”，不含“V3 段落”；\newline
+6. “V3 段落”所在版本仍保留在版本历史中，未被覆盖删除。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-004：断网缓存补传与云端本地版本冲突}{tab:tc004}
+\tcrow{用例编号}{TC-004 \quad 对应需求：FR-COM-02 \quad 对应用例：UC001（异常路径 E2、E3） \quad 验收准则：AC-02}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：负面异常测试 \quad 优先级：P1（主要级）}
+\tcrow{测试目的}{验证网络中断时修改不丢失、恢复后自动补传，以及双端并发修改时冲突版本被完整呈现而不静默覆盖。}
+\tcrow{预置条件}{1. 文档已打开并保存完成；2. 具备禁用/启用网卡权限；3. 另备一个“可编辑”权限账号用于制造冲突。}
+\tcrow{输入数据}{离线修改内容：\texttt{离线修改 X}；冲突段落：同一段第 3 句。}
+\tcrow{测试步骤}{1. 禁用网卡，使客户端离线；\newline
+2. 输入“离线修改 X”，静置 70\,s，观察提示与状态栏；\newline
+3. 恢复网卡，静置 30\,s，核对云端版本与内容；\newline
+4. 用协作者账号修改同一段落第 3 句后保存；\newline
+5. 切回所有者账号修改同一段落第 3 句后保存；\newline
+6. 观察冲突提示与两版本的呈现方式，选择保留其一。}
+\tcrow{预期结果\newline（通过准则）}{1. 离线时提示文案逐字为“当前离线，修改将在恢复连接后同步”，修改写入本地缓存且关闭重开文档后仍在；\newline
+2. 恢复连接后 30\,s 内自动补传，云端版本号递增且内容含“离线修改 X”；\newline
+3. 冲突时同时展示两个版本的时间戳与差异摘要，两者均可查看；\newline
+4. 选择保留其一后，另一版本仍保留在版本历史中，未被静默丢弃。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-005：三档共享权限的控件与写入控制}{tab:tc005}
+\tcrow{用例编号}{TC-005 \quad 对应需求：FR-COM-03 \quad 对应用例：UC001 \quad 验收准则：AC-03}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：正向功能测试 \quad 优先级：P0（阻断级）}
+\tcrow{测试目的}{验证“仅查看／可批注／可编辑”三档权限对编辑控件的控制是否完整，以及权限变更的生效时机。}
+\tcrow{预置条件}{1. 准备三个互不相同的账号：A 仅查看、B 可批注、C 可编辑；2. 所有者已将同一文档按上述三档共享；3. 三账号均未打开过该文档（避免缓存）。}
+\tcrow{输入数据}{账号：A/B/C；测试批注：\texttt{请核对数据口径}；测试正文修改：\texttt{补充说明一段}。}
+\tcrow{测试步骤}{1. 分别用 A、B、C 登录并打开同一文档，逐项记录正文可编辑性、保存按钮、字体与段落工具、审阅修订、新建批注五项控件的可用状态；\newline
+2. 用 B 选中文本新建一条批注并提交；\newline
+3. 用 B 尝试直接修改正文并保存；\newline
+4. 用 C 修改正文并保存；\newline
+5. 由所有者把 A 提升为“可编辑”，A 不做重新登录，仅关闭并重新打开文档。}
+\tcrow{预期结果\newline（通过准则）}{1. A 的编辑类控件全部置灰或隐藏，正文不可输入，保存不可用；\newline
+2. B 可新建批注并提交成功，但正文修改无法保存（保存按钮不可用或提示无权）；\newline
+3. C 可修改正文并保存成功，云端版本号递增；\newline
+4. 权限变更在 A 下一次拉取文档时生效，无需重装或重启客户端；\newline
+5. 三档操作均未产生越权写入记录。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-006：500MB 单文件容量下限}{tab:tc006}
+\tcrow{用例编号}{TC-006 \quad 对应需求：FR-COM-01、表 3-2 单文件体积 \quad 对应用例：UC001 \quad 验收准则：AC-01、AC-10}
+\tcrow{测试等级与类别}{系统测试（性能边界） \quad 类别：边界值测试 \quad 优先级：P2（次要级）}
+\tcrow{测试目的}{验证系统在 SRS 规定的 500\,MB 单文件容量下限处仍可完成打开、编辑与保存，不因体积触发崩溃或数据截断。}
+\tcrow{预置条件}{1. 性能环境；2. 样本 SM-03（文档\_500MB.xlsx，500\,MB）就位；3. 已开启内存占用监控。}
+\tcrow{输入数据}{样本：SM-03；操作：对首列 10 万行执行求和、保存、导出 PDF。}
+\tcrow{测试步骤}{1. 双击 SM-03，记录从双击到单元格可操作的耗时与客户端峰值内存；\newline
+2. 在首列末尾输入 \texttt{=SUM(A1:A100000)} 并回车；\newline
+3. 执行保存，等待完成；\newline
+4. 执行“导出为 PDF”，再重新打开导出件。}
+\tcrow{预期结果\newline（通过准则）}{1. 500\,MB 文件可成功打开，工作表内容完整可见，无“内存不足”中断、无崩溃；\newline
+2. 求和结果与分段计算值一致，无因体积导致的截断或单元格丢失；\newline
+3. 保存成功，重新打开后修改仍在；\newline
+4. 导出 PDF 完成且可在阅读器中打开。SRS 未对该体积规定时间上限，本用例仅判可用性与数据完整性，耗时与峰值内存作为容量结论记录在测试报告中。}
+\end{tctable}
+
+\subsection{Word 文字处理组件：编辑与目录（对应 UC002）}
+
+\begin{tctable}{测试用例表 —— TC-007：10 万字多级标题、样式批量更新与自动目录}{tab:tc007}
+\tcrow{用例编号}{TC-007 \quad 对应需求：FR-WRD-01、FR-WRD-02 \quad 对应用例：UC002（基本路径与备选路径） \quad 验收准则：AC-04}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：正向功能测试 \quad 优先级：P0（阻断级）}
+\tcrow{测试目的}{验证 1--9 级标题样式体系、样式定义的全文批量更新、自动目录的生成与更新，以及 10 万字文档的目录生成时间指标。}
+\tcrow{预置条件}{1. 样本 SM-01（长文档\_10万字.docx，含 320 个待应用标题的段落）；2. 性能环境；3. 大纲窗格已开启；4. 秒表就位。}
+\tcrow{输入数据}{样本：SM-01；样式修改：将“标题 2”改为黑体四号；补充内容：2 页正文（约 1\,500 字）。}
+\tcrow{测试步骤}{1. 打开 SM-01，按层级为 320 个段落应用 1--9 级标题样式，检查大纲窗格层级；\newline
+2. 修改“标题 2”样式定义为黑体四号，观察全文该级段落变化，抽查 20 处；\newline
+3. 光标置于文首，执行“插入目录”；\newline
+4. 用秒表记录目录生成耗时，连续 5 次取中位数；\newline
+5. 在文档中部插入 2 页内容后执行“更新目录”，比对目录页码与正文实际页码；\newline
+6. 执行“仅更新页码”，观察目录条目文字是否被改写。}
+\tcrow{预期结果\newline（通过准则）}{1. 大纲窗格层级与正文标题层级一致，1--9 级齐全，无层级错挂；\newline
+2. 修改样式定义后全文同级段落同步更新，抽查 20 处全部更新，未应用该样式的正文段落不受影响；\newline
+3. 目录条目层级、文字与正文标题一致，右侧页码与当前分页一致，一致率 100\%；\newline
+4. 10 万字目录生成耗时中位数 $\le 2.0$\,s；\newline
+5. 更新目录后页码同步变化，且不出现“页码未定义”“错误！未找到引用源”类占位文本；\newline
+6. “仅更新页码”只改页码，不改条目文字。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-008：无标题样式时插入目录的拦截}{tab:tc008}
+\tcrow{用例编号}{TC-008 \quad 对应需求：FR-WRD-02 \quad 对应用例：UC002（异常路径 E1） \quad 验收准则：AC-04}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：负面异常测试 \quad 优先级：P1（主要级）}
+\tcrow{测试目的}{验证文档不存在任何标题样式段落时，系统不生成空目录占位，而是给出规定提示。}
+\tcrow{预置条件}{1. 样本 SM-06（无标题样式.docx，全部段落为“正文”样式）；2. 已记录该文档字数与段落数。}
+\tcrow{输入数据}{样本：SM-06。}
+\tcrow{测试步骤}{1. 打开 SM-06，用“样式”窗格确认无标题样式段落；\newline
+2. 光标置于文首执行“插入目录”；\newline
+3. 关闭提示后检查文首是否被插入空目录或目录域占位；\newline
+4. 保存并重新打开，核对字数变化。}
+\tcrow{预期结果\newline（通过准则）}{1. 弹出提示，文案逐字为“未检测到标题样式，无法生成目录”；\newline
+2. 文档未被插入空目录、空域或占位符，视觉上无空白页；\newline
+3. 保存前后字数、段落数与页面数一致；\newline
+4. 提示关闭后文档仍可正常编辑与保存。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-009：目录域被文档保护锁定时的更新拒绝}{tab:tc009}
+\tcrow{用例编号}{TC-009 \quad 对应需求：FR-WRD-02 \quad 对应用例：UC002（异常路径 E2） \quad 验收准则：AC-04}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：负面异常测试 \quad 优先级：P1（主要级）}
+\tcrow{测试目的}{验证文档处于保护状态时目录更新动作被拒绝且不改动现有目录内容。}
+\tcrow{预置条件}{1. 样本 SM-07（受保护.docx，目录域被文档保护锁定）；2. 已截图记录打开时的目录页码与条目。}
+\tcrow{输入数据}{样本：SM-07。}
+\tcrow{测试步骤}{1. 打开 SM-07，确认文档处于编辑受限状态；\newline
+2. 执行“引用→更新目录”；\newline
+3. 截图比对目录内容；\newline
+4. 解除文档保护后再次执行更新。}
+\tcrow{预期结果\newline（通过准则）}{1. 首次更新被拒绝并提示先解除保护，更新动作未执行；\newline
+2. 目录条目与页码与执行前截图逐字一致，未出现部分更新的中间态；\newline
+3. 解除保护后更新可正常执行，页码按当前分页重新计算；\newline
+4. 保护状态未被系统自动解除（安全策略未被放宽）。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-010：分节符导致页码不连续时的提示}{tab:tc010}
+\tcrow{用例编号}{TC-010 \quad 对应需求：FR-WRD-02 \quad 对应用例：UC002（异常路径 E3） \quad 验收准则：AC-04}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：边界值测试 \quad 优先级：P2（次要级）}
+\tcrow{测试目的}{验证跨分节符场景下目录页码的取值规则与系统的提示行为，避免页码错位或重复编号。}
+\tcrow{预置条件}{1. SM-01 副本，在第 12 页处插入分节符，并把第 2 节页码起始值设为 1；2. 状态栏可见。}
+\tcrow{输入数据}{分节位置：第 12 页；第 2 节起始页码：1。}
+\tcrow{测试步骤}{1. 在文首执行“插入目录”；\newline
+2. 观察状态栏提示；\newline
+3. 检查目录中第 2 节条目的页码与正文该节页脚显示；\newline
+4. 检查状态栏是否高亮相关分节。}
+\tcrow{预期结果\newline（通过准则）}{1. 状态栏提示文案为“分节符影响页码连续性”；\newline
+2. 相关分节被高亮标示，用户可定位问题分节；\newline
+3. 目录中第 2 节条目页码与正文页脚显示值一致（按节内编号显示），不出现页码错位、重复编号或“1,1,1”堆叠；\newline
+4. 删除分节符后再次更新，页码连续且提示消失。}
+\end{tctable}
+
+\subsection{Word 文字处理组件：审阅与修订（对应 UC003）}
+
+\begin{tctable}{测试用例表 —— TC-011：修订模式记录、视图切换与逐条裁决}{tab:tc011}
+\tcrow{用例编号}{TC-011 \quad 对应需求：FR-WRD-03 \quad 对应用例：UC003（基本路径与备选路径 2a、4a） \quad 验收准则：AC-05}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：正向功能测试 \quad 优先级：P0（阻断级）}
+\tcrow{测试目的}{验证修订记录的内容完整性（作者、时间、标记）、视图切换的响应时间，以及接受/拒绝的单条裁决正确性。}
+\tcrow{预置条件}{1. 所有者账号，对文档具备“可编辑”权限；2. SM-12 副本（含 200 条既有修订）；3. 性能环境用于计时。}
+\tcrow{输入数据}{操作序列：50 次插入 + 50 次删除；关键词：\texttt{口径}。}
+\tcrow{测试步骤}{1. 打开文档，点击“审阅→修订”开启修订模式；\newline
+2. 交替执行 50 次插入与 50 次删除；\newline
+3. 统计修订条目总数，抽查 10 条核对作者、时间戳与彩色标记；\newline
+4. 依次切换“所有标记／简单标记／无标记”三种视图，记录切换耗时 5 次取中位数；\newline
+5. 逐条接受前 30 条、拒绝接下来 20 条；\newline
+6. 逐字比对处理后正文与预期文本。}
+\tcrow{预期结果\newline（通过准则）}{1. 修订条目数等于操作次数，为 100 条（既有 200 条不受影响）；\newline
+2. 每条修订均记录作者、时间戳，并以彩色标记与本条内容对应显示；\newline
+3. 三种视图切换正常，含 500 条以内修订时切换耗时中位数 $\le 1.0$\,s；\newline
+4. 接受后对应文本保留、拒绝后对应文本回退为原文，逐字比对完全一致；\newline
+5. 已处理修订的标记被清除，未处理修订仍保留；修订总数不超过 5\,000 条上限。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-012：批注锚点、回复与状态管理}{tab:tc012}
+\tcrow{用例编号}{TC-012 \quad 对应需求：FR-WRD-03 \quad 对应用例：UC003 \quad 验收准则：AC-05}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：正向功能测试 \quad 优先级：P1（主要级）}
+\tcrow{测试目的}{验证批注锚点随文本移动保持、批注与回复的时间顺序呈现，以及“已解决”状态的持久化。}
+\tcrow{预置条件}{1. 可批注账号 B；2. 审阅稿（审阅稿.docx）；3. 批注窗格可见。}
+\tcrow{输入数据}{批注正文：\texttt{请核对数据口径}；回复正文：\texttt{已按 2026 年口径修订}。}
+\tcrow{测试步骤}{1. 选中第 3 段文本，新建批注并提交；\newline
+2. 把该段落移动到文档中部，检查批注锚点位置；\newline
+3. 用作者账号回复该批注；\newline
+4. 将批注状态置为“已解决”，保存并重新打开；\newline
+5. 删除该批注锚定的部分文本。}
+\tcrow{预期结果\newline（通过准则）}{1. 批注在锚点处以标记显示，悬停可定位原文并高亮选区；\newline
+2. 段落移动后锚点随文本移动，仍指向同一句；\newline
+3. 批注窗格按时间顺序显示原批注与回复，回复缩进于原批注之下，作者名称正确；\newline
+4. “已解决”状态保存后重新打开仍保持；\newline
+5. 锚定文本被删除后，批注转为“孤立批注”标记，内容不丢失。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-013：只读权限下的审阅操作拦截}{tab:tc013}
+\tcrow{用例编号}{TC-013 \quad 对应需求：FR-WRD-03、FR-COM-03 \quad 对应用例：UC003（异常路径 E1） \quad 验收准则：AC-03、AC-05}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：负面异常测试 \quad 优先级：P1（主要级）}
+\tcrow{测试目的}{验证“仅查看”权限协作者无法进入修订或批注流程，且拦截提示与 SRS 文案一致。}
+\tcrow{预置条件}{1. 仅查看账号 A；2. 文档已共享给 A 且权限为“仅查看”；3. A 未打开过该文档。}
+\tcrow{输入数据}{账号：A；尝试入口：审阅选项卡、批注按钮、快捷键 \texttt{Ctrl+E}。}
+\tcrow{测试步骤}{1. 用 A 打开共享文档；\newline
+2. 点击“审阅→修订”；\newline
+3. 点击“新建批注”；\newline
+4. 按 \texttt{Ctrl+E} 快捷键尝试进入修订；\newline
+5. 关闭文档，由所有者检查该文档的修订与批注记录。}
+\tcrow{预期结果\newline（通过准则）}{1. “修订”与“新建批注”按钮置灰不可点击；\newline
+2. 三个入口触发的提示文案均逐字为“当前为只读模式，无权执行审阅操作”；\newline
+3. 快捷键同样被拦截，不出现可输入修订的中间态；\newline
+4. 所有者侧核对：该文档未新增任何修订或批注记录。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-014：空白批注提交的拦截}{tab:tc014}
+\tcrow{用例编号}{TC-014 \quad 对应需求：FR-WRD-03 \quad 对应用例：UC003（异常路径 E2） \quad 验收准则：AC-05}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：负面异常测试 \quad 优先级：P1（主要级）}
+\tcrow{测试目的}{验证批注内容为空串、纯空格、纯换行三类无效等价类均被拦截，不产生空批注卡片。}
+\tcrow{预置条件}{1. 可批注账号 B；2. 批注窗格已显示，当前批注计数记为基准值 $n$。}
+\tcrow{输入数据}{批注内容：空串、单个空格、单个换行、\texttt{数据待核}。}
+\tcrow{测试步骤}{1. 选中一段文本点击“新建批注”，不输入内容直接提交；\newline
+2. 输入一个空格后提交；\newline
+3. 输入换行后提交；\newline
+4. 输入“数据待核”后提交；\newline
+5. 统计批注总数并与基准值比对。}
+\tcrow{预期结果\newline（通过准则）}{1. 前三类输入均不生成批注卡片，提示文案逐字为“批注内容不能为空”；\newline
+2. 第四次提交成功生成批注，锚点位置正确，内容为“数据待核”；\newline
+3. 批注总数为 $n+1$，失败的提交未留下空卡片或空锚点；\newline
+4. 保存并重新打开后，批注列表与关闭前一致。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-015：修订容量上限与双人并发冲突}{tab:tc015}
+\tcrow{用例编号}{TC-015 \quad 对应需求：FR-WRD-03、表 3-2 修订记录容量 \quad 对应用例：UC003（异常路径 E3） \quad 验收准则：AC-05}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：边界值测试 \quad 优先级：P2（次要级）}
+\tcrow{测试目的}{验证 5\,000 条修订容量边界处的加载与检索表现，以及两位审阅者同时修改同一段落时冲突被完整保留。}
+\tcrow{预置条件}{1. 文档副本已积累 5\,000 条修订；2. 两个“可编辑”账号 C1、C2 同时在线；3. 目标段落为第 8 段。}
+\tcrow{输入数据}{关键词：\texttt{口径}；并发修改对象：第 8 段第 2 句。}
+\tcrow{测试步骤}{1. 打开 5\,000 条修订的文档，检索含关键词的修订并记录响应情况；\newline
+2. 追加第 5\,001 条修订并保存；\newline
+3. C1 与 C2 在同一分钟内分别修改第 8 段第 2 句并各自保存；\newline
+4. 由作者账号打开文档查看修订状态。}
+\tcrow{预期结果\newline（通过准则）}{1. 5\,000 条修订可正常加载，检索在可感知时间内返回结果，界面无卡死；\newline
+2. 第 5\,001 条按容量上限给出明确提示，旧记录未被静默丢弃，文档仍可保存；\newline
+3. 并发修改后保留两份修订记录并标注冲突，两份内容均可查看；\newline
+4. 作者逐一裁决后正文按裁决结果生成，无内容互相覆盖或丢失。}
+\end{tctable}
+
+\subsection{Excel 电子表格组件：公式与计算（对应 UC004）}
+
+\begin{tctable}{测试用例表 —— TC-016：五类单元格录入与 300 种内置函数抽样}{tab:tc016}
+\tcrow{用例编号}{TC-016 \quad 对应需求：FR-XLS-01 \quad 对应用例：UC004（基本路径与备选路径 1a） \quad 验收准则：AC-06}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：正向功能测试 \quad 优先级：P0（阻断级）}
+\tcrow{测试目的}{验证五类单元格内容的类型识别与校验，以及内置函数抽样计算结果的数值精度。}
+\tcrow{预置条件}{1. 新建空白工作簿；2. 已准备 30 种函数的标准值清单（含 SUM、AVERAGE、IF、VLOOKUP、SUMIF、COUNTIF、ROUND、MAX、MIN、INDEX 等）；3. 测试数据区域 A1:D200 已填充。}
+\tcrow{输入数据}{文本 \texttt{重庆邮电大学}；数值 \texttt{2026.1214}；日期 \texttt{2026-12-14}；布尔 \texttt{TRUE}；公式 \texttt{=SUM(A1:A10)}；函数抽样 30 种；非法日期 \texttt{2026-13-45}。}
+\tcrow{测试步骤}{1. 依次录入文本、数值、日期、布尔、公式五类内容，观察识别结果与对齐方式；\newline
+2. 逐个录入 30 种抽样函数公式，记录显示值；\newline
+3. 把显示值导出为 CSV，与标准值逐项比对，计算绝对误差；\newline
+4. 在日期单元格录入 \texttt{2026-13-45}，观察校验行为。}
+\tcrow{预期结果\newline（通过准则）}{1. 五类内容均被正确识别：文本左对齐、数值与日期右对齐、布尔居中、以“=”开头的内容被解析为公式；\newline
+2. 30 种函数结果与标准值的绝对误差均 $\le 10^{-9}$；\newline
+3. 函数参数提示可正常弹出并高亮被引用区域；\newline
+4. 非法日期被拒绝录入并提示格式错误，不静默转为文本或错误序列值。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-017：三类标准错误码与函数名建议}{tab:tc017}
+\tcrow{用例编号}{TC-017 \quad 对应需求：FR-XLS-01 \quad 对应用例：UC004（异常路径 E2、E3） \quad 验收准则：AC-06}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：负面异常测试 \quad 优先级：P1（主要级）}
+\tcrow{测试目的}{验证除零、失效引用、函数名错误三类非法计算分别返回规定错误码，并给出可用的修正建议。}
+\tcrow{预置条件}{1. 工作簿 A1=10、B1=0；2. C 列有可被删除的引用目标；3. 错误码显示未被格式设置掩盖。}
+\tcrow{输入数据}{公式：\texttt{=A1/B1}、\texttt{=VLOOKUP(A1,C1:D9,2,0)}（后删除 C:D 列）、\texttt{=SUMX(A1:A5)}、\texttt{=VLOKUP(A1,C1:D9,2,0)}。}
+\tcrow{测试步骤}{1. 在 D1 输入 \texttt{=A1/B1}；\newline
+2. 输入引用 C 列的公式后删除 C:D 两列；\newline
+3. 输入 \texttt{=SUMX(A1:A5)}（不存在的函数名）；\newline
+4. 输入 \texttt{=VLOKUP(A1,C1:D9,2,0)}（拼写错误）；\newline
+5. 修正为合法公式后观察错误码是否清除。}
+\tcrow{预期结果\newline（通过准则）}{1. 除零显示 \texttt{\#DIV/0!}；失效引用显示 \texttt{\#REF!}；函数名不存在或拼写错误显示 \texttt{\#NAME?}；三个错误码文本逐字一致，不得改写为中文提示替代；\newline
+2. 错误单元格显示统一的错误态样式，打印与导出 PDF 后仍可见；\newline
+3. 拼写错误时提示中给出最接近的合法函数名建议（如 \texttt{VLOOKUP}）；\newline
+4. 修正公式后错误码自动清除，显示正确结果，无需重开工作簿。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-018：循环引用的检测与环路标识}{tab:tc018}
+\tcrow{用例编号}{TC-018 \quad 对应需求：FR-XLS-01 \quad 对应用例：UC004（异常路径 E1） \quad 验收准则：AC-06}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：负面异常测试 \quad 优先级：P1（主要级）}
+\tcrow{测试目的}{验证循环引用被检测、给出规定警告并标出环路，且不引起死循环或界面假死。}
+\tcrow{预置条件}{1. 空白工作簿；2. 任务管理器可用于观察 CPU 占用。}
+\tcrow{输入数据}{公式：A1 输入 \texttt{=B1+1}，B1 输入 \texttt{=A1+1}；三格环路：C1 \texttt{=D1}、D1 \texttt{=E1}、E1 \texttt{=C1}。}
+\tcrow{测试步骤}{1. 在 A1 输入 \texttt{=B1+1}，B1 输入 \texttt{=A1+1}；\newline
+2. 记录弹窗与环路标识；\newline
+3. 观察客户端 CPU 占用与界面响应 30\,s；\newline
+4. 构造 C1--E1 三格环路，检查是否同样被识别；\newline
+5. 断开环路后重算。}
+\tcrow{预期结果\newline（通过准则）}{1. 弹出警告，文案逐字为“检测到循环引用，无法正常计算公式”；\newline
+2. 参与环路的单元格被标出，环路路径可见（箭头或高亮），用户可定位；\newline
+3. 客户端不进入死循环：CPU 占用回落至常态、界面可操作、可保存与关闭；\newline
+4. 三格环路同样被识别，未出现只识别两格环路的遗漏；\newline
+5. 断开环路后重算恢复正常，错误态清除。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-019：10 万行 $\times$ 20 列聚合重算时间}{tab:tc019}
+\tcrow{用例编号}{TC-019 \quad 对应需求：FR-XLS-01、表 3-2 表格重算响应 \quad 对应用例：UC004（基本路径 4、5） \quad 验收准则：AC-06、AC-10}
+\tcrow{测试等级与类别}{系统测试（性能边界） \quad 类别：边界值测试 \quad 优先级：P0（阻断级）}
+\tcrow{测试目的}{核定 10 万行 $\times$ 20 列数据在依赖变化后的重算响应，并验证填充柄的相对/绝对引用规则。}
+\tcrow{预置条件}{1. 性能环境；2. 样本 SM-08（数据\_10万行20列.xlsx）；3. 秒表与录屏就位；4. 已关闭其他常驻程序。}
+\tcrow{输入数据}{样本：SM-08；公式：\texttt{=SUM(A2:S2)}；修改范围：A 列 1\,000 个单元格；参照格 \texttt{\$A\$1}。}
+\tcrow{测试步骤}{1. 打开 SM-08，记录加载耗时；\newline
+2. 在 T2 写入 \texttt{=SUM(A2:S2)}，用填充柄向下填充至第 100\,001 行；\newline
+3. 修改 A 列 1\,000 个单元格的值，用秒表记录全部重算完成（状态栏“计算中”消失）的耗时，连续 5 次取中位数；\newline
+4. 抽查 30 行结果与手工计算比对；\newline
+5. 在 U2 写入 \texttt{=\$A\$1}，拖动填充柄至 U10，检查引用是否固定。}
+\tcrow{预期结果\newline（通过准则）}{1. 10 万行 $\times$ 20 列数据可正常加载，行数与列数无截断；\newline
+2. 聚合重算耗时中位数 $\le 2.0$\,s，5 次测量中最大值一并记录；\newline
+3. 抽查 30 行结果与手工计算完全一致，无漏算行；\newline
+4. 相对引用逐行偏移（T3 为 \texttt{=SUM(A3:S3)}），绝对引用 \texttt{\$A\$1} 在 U2--U10 保持固定；\newline
+5. 重算期间界面可响应滚动，不出现“无响应”白屏。}
+\end{tctable}
+
+\subsection{Excel 电子表格组件：透视与图表（对应 UC005）}
+
+\begin{tctable}{测试用例表 —— TC-020：10 万行数据透视表创建与五种汇总}{tab:tc020}
+\tcrow{用例编号}{TC-020 \quad 对应需求：FR-XLS-03 \quad 对应用例：UC005（基本路径 1--4） \quad 验收准则：AC-07}
+\tcrow{测试等级与类别}{系统测试（性能边界） \quad 类别：正向功能测试 \quad 优先级：P0（阻断级）}
+\tcrow{测试目的}{验证透视表字段布局能力、五种汇总方式的正确性，以及 10 万行数据的创建耗时。}
+\tcrow{预置条件}{1. 性能环境；2. 样本 SM-08，首行字段名唯一；3. 已用公式单独算出一组汇总基准值。}
+\tcrow{输入数据}{数据源：SM-08（10 万行 $\times$ 20 列）；行字段：部门；列字段：季度；值字段：销售额；汇总方式：求和/计数/平均/最大/最小。}
+\tcrow{测试步骤}{1. 选中数据区域执行“插入→数据透视表”；\newline
+2. 把“部门”拖入行区、“季度”拖入列区、“销售额”拖入值区；\newline
+3. 依次切换五种汇总方式；\newline
+4. 用秒表记录创建耗时 5 次取中位数；\newline
+5. 抽样 20 组与基准值比对；\newline
+6. 在筛选区加入“区域”字段并切换选项。}
+\tcrow{预期结果\newline（通过准则）}{1. 透视框架生成正确，四个区域可正常接收拖放字段，字段名与源一致；\newline
+2. 五种汇总方式的结果与基准值一致，抽样 20 组全部相符；\newline
+3. 10 万行创建耗时中位数 $\le 3.0$\,s；\newline
+4. 筛选区切换后透视结果即时更新，行列标题同步调整；\newline
+5. 刷新数据后结果随之更新，不出现错行错列。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-021：三类图表生成与源数据联动刷新}{tab:tc021}
+\tcrow{用例编号}{TC-021 \quad 对应需求：FR-XLS-03 \quad 对应用例：UC005（基本路径 5、6 与备选路径 3a、5a） \quad 验收准则：AC-07}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：正向功能测试 \quad 优先级：P1（主要级）}
+\tcrow{测试目的}{验证柱状图、折线图、饼图的生成正确性，源数据变更后 1 秒内刷新的指标，以及切片器与图表模板能力。}
+\tcrow{预置条件}{1. 已按 TC-020 生成透视结果；2. 样本 SM-08 保持可编辑；3. 秒表就位。}
+\tcrow{输入数据}{图表类型：柱状图、折线图、饼图；修改点：B10 单元格由 1\,200 改为 3\,600。}
+\tcrow{测试步骤}{1. 选中透视结果依次插入柱状图、折线图、饼图；\newline
+2. 核对系列、类别与数据标签是否与源一致；\newline
+3. 修改 B10 数值，用秒表记录图表刷新完成耗时，连续 5 次取中位数；\newline
+4. 插入切片器并按“区域”筛选；\newline
+5. 把当前图表另存为模板并在新工作簿中套用。}
+\tcrow{预期结果\newline（通过准则）}{1. 三种图表均生成成功，系列名与类别标签与透视结果对应，无空系列；\newline
+2. 数据标签显示值与源单元格一致；\newline
+3. 源数据修改后图表刷新耗时 $\le 1.0$\,s，图形与标签同步变化；\newline
+4. 切片器筛选后图表与透视表同步过滤，取消筛选后恢复；\newline
+5. 图表模板可在其他工作簿套用且样式保持一致。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-022：数据区域含合并单元格时的创建拦截}{tab:tc022}
+\tcrow{用例编号}{TC-022 \quad 对应需求：FR-XLS-03 \quad 对应用例：UC005（异常路径 E1） \quad 验收准则：AC-07}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：负面异常测试 \quad 优先级：P1（主要级）}
+\tcrow{测试目的}{验证数据区域包含合并单元格时系统终止创建透视表并给出规定提示，不产生残留对象。}
+\tcrow{预置条件}{1. 样本 SM-09（含合并单元格.xlsx，A3:A4 已合并）；2. 透视表数量记为基准值 $m$。}
+\tcrow{输入数据}{样本：SM-09；区域：A1:F50。}
+\tcrow{测试步骤}{1. 选中 A1:F50 执行“插入→数据透视表”；\newline
+2. 截图记录提示文案；\newline
+3. 检查工作表是否新增空的透视框架或占位区域；\newline
+4. 取消 A3:A4 合并后重新创建。}
+\tcrow{预期结果\newline（通过准则）}{1. 弹出提示，文案逐字为“数据区域包含合并单元格，请先取消合并”；\newline
+2. 创建终止，工作表未新增透视框架、空白区域或残留字段列表；\newline
+3. 透视表数量仍为 $m$，原数据未被改动；\newline
+4. 取消合并后创建成功，字段列表正常弹出。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-023：不适用图表类型与源区域失效的处理}{tab:tc023}
+\tcrow{用例编号}{TC-023 \quad 对应需求：FR-XLS-03 \quad 对应用例：UC005（异常路径 E2、E3） \quad 验收准则：AC-07}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：负面异常测试 \quad 优先级：P2（次要级）}
+\tcrow{测试目的}{验证字段类型与图表类型不匹配时的约束提示，以及源数据区域被删除后图表快照的保留与标注。}
+\tcrow{预置条件}{1. 数据区域含文本字段“部门”与数值字段“销售额”；2. 已基于该区域生成柱状图。}
+\tcrow{输入数据}{操作：对文本字段选择“求和”；操作：整行删除图表源区域所在行。}
+\tcrow{测试步骤}{1. 在透视值区拖入文本字段并选择“求和”汇总；\newline
+2. 观察系统对该组合的处理与图表类型可用性；\newline
+3. 删除图表所引用的源数据行；\newline
+4. 查看图表状态与提示；\newline
+5. 重新指定源区域。}
+\tcrow{预期结果\newline（通过准则）}{1. 文本字段求和时系统给出说明，不以 0 或空值静默替代；\newline
+2. 不适用于当前字段组合的图表类型置灰，鼠标悬停给出原因说明；\newline
+3. 源区域整行删除后，图表保留最后一次成功刷新的快照，不显示空白；\newline
+4. 图表上标注“数据源已变更，请重新指定区域”；\newline
+5. 重新指定区域后图表恢复联动刷新。}
+\end{tctable}
+
+\subsection{PowerPoint 演示文稿组件（对应 UC006）}
+
+\begin{tctable}{测试用例表 —— TC-024：母版修改的批量同步与脱离标识}{tab:tc024}
+\tcrow{用例编号}{TC-024 \quad 对应需求：FR-PPT-01 \quad 对应用例：UC006（基本路径 1--3 与异常路径 E1） \quad 验收准则：AC-08}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：正向功能测试 \quad 优先级：P0（阻断级）}
+\tcrow{测试目的}{验证母版变更对全部关联页面的批量应用、50 页同步的时间指标，以及脱离母版页面的标识与重新应用。}
+\tcrow{预置条件}{1. 样本 SM-10（50 页，每页含 2 张高清图）；2. 第 15 页已手动改过标题字体（脱离母版）；3. 秒表就位。}
+\tcrow{输入数据}{母版修改：标题字体改为黑体 28\,pt、主题色改为深蓝、背景加浅灰底纹、页码移至右下、占位符左移 1\,cm。}
+\tcrow{测试步骤}{1. 进入“视图→幻灯片母版”，选中标题版式；\newline
+2. 按输入数据逐项修改母版；\newline
+3. 关闭母版视图，用秒表记录 50 页同步完成耗时，连续 5 次取中位数；\newline
+4. 抽查 10 页（含第 15 页）的字体、配色、背景、页码位置；\newline
+5. 对第 15 页执行“重新应用母版”。}
+\tcrow{预期结果\newline（通过准则）}{1. 关闭母版视图后全部关联页面同步更新，抽查 10 页的标题字体、主题色、背景、页码位置一致；\newline
+2. 50 页批量同步耗时中位数 $\le 1.5$\,s；\newline
+3. 第 15 页缩略图显示“已脱离母版”标识，并弹出询问“是否重新应用母版”；\newline
+4. 选择“是”后该页回到母版格式，标识消失；\newline
+5. 修改前的内容未被误删，图片与文本框位置无错乱。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-025：动画时序编排与预览}{tab:tc025}
+\tcrow{用例编号}{TC-025 \quad 对应需求：FR-PPT-02 \quad 对应用例：UC006（基本路径 4、5 与备选路径 2a、4a） \quad 验收准则：AC-08}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：正向功能测试 \quad 优先级：P1（主要级）}
+\tcrow{测试目的}{验证三类动画、三种触发方式、动画窗格的顺序调整，以及预览启动的时间指标与放映一致性。}
+\tcrow{预置条件}{1. 演示文稿含 5 个可动画对象；2. 动画窗格已开启；3. 秒表就位。}
+\tcrow{输入数据}{动画：进入（淡出）、强调（放大）、退出（飞出）；触发方式：单击时 / 与上一动画同时 / 上一动画之后；顺序：对象 3 前移至第 1。}
+\tcrow{测试步骤}{1. 为对象分别设置进入、强调、退出三类动画；\newline
+2. 在窗格中修改触发方式为三种，逐个预览；\newline
+3. 把对象 3 的动画前移至第一位，观察编号；\newline
+4. 执行“从头预览”与“从当前页预览”，各测 5 次启动延迟；\newline
+5. 全屏放映，核对动画播放顺序与触发方式。}
+\tcrow{预期结果\newline（通过准则）}{1. 三类动画均设置成功并在窗格中显示对应图标与对象名；\newline
+2. 三种触发方式按设定生效：单击前进、与上一动画同帧出现、上一结束后自动播放；\newline
+3. 调整顺序后动画编号自动重排，无编号跳号或重号；\newline
+4. 预览启动延迟 $\le 300$\,ms（中位数）；\newline
+5. 放映时的播放顺序、触发方式与窗格设定完全一致，无跳播、漏播。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-026：已设动画对象被删除后的清理}{tab:tc026}
+\tcrow{用例编号}{TC-026 \quad 对应需求：FR-PPT-02 \quad 对应用例：UC006（异常路径 E2） \quad 验收准则：AC-08}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：负面异常测试 \quad 优先级：P1（主要级）}
+\tcrow{测试目的}{验证对象被删除后失效动画条目被自动清理并给出规定提示，不残留无效条目。}
+\tcrow{预置条件}{1. 某页两个对象各设一条动画，共 2 条；2. 动画窗格可见。}
+\tcrow{输入数据}{操作：删除其中带“强调”动画的对象。}
+\tcrow{测试步骤}{1. 记录删除前窗格条目数与编号；\newline
+2. 删除带“强调”动画的对象；\newline
+3. 查看窗格与提示文案；\newline
+4. 放映该页确认剩余动画正常。}
+\tcrow{预期结果\newline（通过准则）}{1. 对应动画条目被自动清理，窗格条目数由 2 变为 1；\newline
+2. 提示文案为“已移除 1 个失效动画”；\newline
+3. 剩余动画重新编号为 1，无空位、无报错图标；\newline
+4. 放映时剩余动画正常播放，不出现“动画丢失”中断。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-027：版式重命名与唯一性约束}{tab:tc027}
+\tcrow{用例编号}{TC-027 \quad 对应需求：FR-PPT-01 \quad 对应用例：UC006（异常路径 E3） \quad 验收准则：AC-08}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：负面异常测试 \quad 优先级：P2（次要级）}
+\tcrow{测试目的}{验证自定义版式与现有版式重名时被拒绝保存，原版式不被覆盖。}
+\tcrow{预置条件}{1. 演示文稿已含名为“标题幻灯片”的版式；2. 已记录原版式的字体与占位符布局。}
+\tcrow{输入数据}{版式名称：\texttt{标题幻灯片}（重名）、\texttt{标题幻灯片-汇报版}（唯一）。}
+\tcrow{测试步骤}{1. 在母版视图中新建版式并命名为“标题幻灯片”，保存；\newline
+2. 检查原版式是否被覆盖；\newline
+3. 改名为“标题幻灯片-汇报版”后保存；\newline
+4. 在版式列表中查看名称。}
+\tcrow{预期结果\newline（通过准则）}{1. 重名保存被拒绝，要求输入唯一名称，保存动作未完成；\newline
+2. 原“标题幻灯片”版式的字体与占位符布局与执行前一致，未被覆盖；\newline
+3. 改名后可正常保存，新名称出现在版式列表；\newline
+4. 版式列表中无重名项，顺序编号连续。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-028：50 页含高清图放映的翻页渲染延迟}{tab:tc028}
+\tcrow{用例编号}{TC-028 \quad 对应需求：FR-PPT-02、表 3-2 幻灯片渲染延迟 \quad 对应用例：UC006 \quad 验收准则：AC-08、AC-10}
+\tcrow{测试等级与类别}{系统测试（性能边界） \quad 类别：边界值测试 \quad 优先级：P2（次要级）}
+\tcrow{测试目的}{核定 50 页含高清图片的演示文稿在放映状态下单页切换的渲染延迟。}
+\tcrow{预置条件}{1. 性能环境；2. 样本 SM-10；3. 双屏扩展显示已连接；4. 录屏工具以 60\,fps 录制。}
+\tcrow{输入数据}{样本：SM-10（50 页 × 2 张高清图）；翻页次数：50 次。}
+\tcrow{测试步骤}{1. 启动全屏放映；\newline
+2. 逐页翻页 50 次，同时录屏；\newline
+3. 逐帧测量每次翻页从按键到新页首帧完整呈现的时间；\newline
+4. 统计中位数与最大值；\newline
+5. 以 3 次/秒速度连续翻页 10 次，观察是否丢帧或白屏。}
+\tcrow{预期结果\newline（通过准则）}{1. 单页切换渲染延迟中位数与最大值均 $< 200$\,ms；\newline
+2. 50 页全程无白屏、无图片缺失或分辨率降级；\newline
+3. 连续快速翻页时无丢帧、无画面撕裂；\newline
+4. 放映结束后客户端资源占用回落，可立即重新放映。}
+\end{tctable}
+
+\subsection{跨组件联动与放映（对应 UC007）}
+
+\begin{tctable}{测试用例表 —— TC-029：Excel 图表链接嵌入与刷新}{tab:tc029}
+\tcrow{用例编号}{TC-029 \quad 对应需求：FR-PPT-03、FR-XLS-03 \quad 对应用例：UC007（基本路径 1--4 与备选路径 2a） \quad 验收准则：AC-09}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：正向功能测试 \quad 优先级：P0（阻断级）}
+\tcrow{测试目的}{验证图表以“链接数据”方式嵌入 Word 与 PowerPoint 后保留源引用，源数据变更后可按需刷新且数值同步。}
+\tcrow{预置条件}{1. 样本 SM-11（含柱状图，3 个数据系列）；2. 已新建空白 PPT 与空白 Word 文档；3. 秒表就位。}
+\tcrow{输入数据}{源数据修改：B2 由 1\,200 改为 3\,600；宿主文档：嵌入测试.pptx、嵌入测试.docx。}
+\tcrow{测试步骤}{1. 在 Excel 中选中图表执行复制；\newline
+2. 在 PPT 中执行“选择性粘贴→链接数据”，保存；\newline
+3. 打开“文件→信息→编辑链接”查看引用路径；\newline
+4. 修改 SM-11 的 B2 数值并保存源文件；\newline
+5. 在 PPT 中点击“刷新链接”，用秒表记录刷新耗时 5 次取中位数；\newline
+6. 在 Word 中重复步骤 1--5。}
+\tcrow{预期结果\newline（通过准则）}{1. 嵌入对象保留指向 SM-11 的引用路径，链接对话框中可见源文件名与路径；\newline
+2. 刷新后图表按最新数据重绘，B2 对应柱高与数据标签由 1\,200 变为 3\,600；\newline
+3. 刷新耗时 $\le 1.0$\,s（中位数）；\newline
+4. Word 与 PPT 两个宿主的嵌入、刷新行为一致；\newline
+5. 选择“粘贴为图片”时图表转为静态对象，后续源数据变更不再影响（验证备选路径 2a）。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-030：双屏演示者视图的屏幕分工与同步}{tab:tc030}
+\tcrow{用例编号}{TC-030 \quad 对应需求：FR-PPT-03 \quad 对应用例：UC007（基本路径 5、6 与备选路径 5a） \quad 验收准则：AC-09、AC-10}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：正向功能测试 \quad 优先级：P0（阻断级）}
+\tcrow{测试目的}{验证双屏环境下演讲者屏与观众屏的内容分工严格隔离，并核定两屏同步延迟。}
+\tcrow{预置条件}{1. 操作系统已识别第二台显示器并设为“扩展”；2. 演示文稿各页已填写演讲者备注；3. 两台显示器同分辨率 $1920\times1080$；4. 秒表与录像设备就位。}
+\tcrow{输入数据}{演示文稿：SM-10 副本（含备注）；翻页次数：10 次。}
+\tcrow{测试步骤}{1. 启动“幻灯片放映→从头开始”；\newline
+2. 分别截取演讲者屏与观众屏画面，核对内容差异；\newline
+3. 连续翻页 10 次，录像测量两屏画面切换的时间差，取中位数；\newline
+4. 按 \texttt{Esc} 结束放映；\newline
+5. 检查文档是否被修改（对比保存前后的修改时间与内容）。}
+\tcrow{预期结果\newline（通过准则）}{1. 演讲者屏显示当前页、下一页预览、演讲者备注与计时器；\newline
+2. 观众屏仅显示当前页，不出现备注、下一页预览与计时器；\newline
+3. 两屏同步延迟 $\le 50$\,ms（中位数）；\newline
+4. 结束放映后正常退出演示者视图，窗口布局恢复；\newline
+5. 文档内容与修改时间未变，放映不产生任何写入。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-031：链接源被移动或删除时的处理}{tab:tc031}
+\tcrow{用例编号}{TC-031 \quad 对应需求：FR-PPT-03 \quad 对应用例：UC007（异常路径 E1） \quad 验收准则：AC-09}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：负面异常测试 \quad 优先级：P1（主要级）}
+\tcrow{测试目的}{验证链接源不可用时系统给出规定提示，并支持转为静态图片或重新指定源文件两种恢复方式。}
+\tcrow{预置条件}{1. 已按 TC-029 生成含链接图表的演示文稿；2. SM-11 可被移动或删除。}
+\tcrow{输入数据}{操作：把 SM-11 移至另一目录；操作：删除 SM-11。}
+\tcrow{测试步骤}{1. 把 SM-11 移到另一目录，打开演示文稿；\newline
+2. 点击“更新链接”，截图提示文案；\newline
+3. 选择“是”（转为静态图片），检查图表内容；\newline
+4. 恢复 SM-11 后再打开一次，删除源文件并重复步骤 2，选择“否”；\newline
+5. 尝试重新指定源文件路径。}
+\tcrow{预期结果\newline（通过准则）}{1. 提示文案逐字为“链接源不可用，是否转为静态图片”；\newline
+2. 选择“是”后图表转为静态图片，保留当前显示内容，不出现空白框或红色叉号；\newline
+3. 选择“否”后保留链接占位与路径信息，文档可保存；\newline
+4. 可重新指定源文件路径，指定后刷新恢复正常联动；\newline
+5. 全过程客户端未崩溃，其他页内容不受影响。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-032：未检测到扩展显示器时的降级}{tab:tc032}
+\tcrow{用例编号}{TC-032 \quad 对应需求：FR-PPT-03 \quad 对应用例：UC007（异常路径 E2） \quad 验收准则：AC-09}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：负面异常测试 \quad 优先级：P2（次要级）}
+\tcrow{测试目的}{验证单屏环境下演示者视图被正确禁用并给出规定提示，放映主流程不受影响。}
+\tcrow{预置条件}{1. 拔除第二台显示器，系统仅识别 1 块屏幕；2. 演示文稿已打开。}
+\tcrow{输入数据}{操作：启动放映并尝试进入演示者视图。}
+\tcrow{测试步骤}{1. 启动全屏放映；\newline
+2. 点击“演示者视图”按钮；\newline
+3. 观察按钮状态与提示文案；\newline
+4. 继续单屏放映翻页 5 次。}
+\tcrow{预期结果\newline（通过准则）}{1. 提示文案逐字为“未检测到扩展显示器，演示者视图不可用”；\newline
+2. “演示者视图”按钮置灰不可用；\newline
+3. 单屏放映仍可正常翻页与播放动画，不因该限制中断；\newline
+4. 重新接入第二台显示器后，按钮恢复可用（无需重启客户端）。}
+\end{tctable}
+
+\begin{tctable}{测试用例表 —— TC-033：嵌入对象被非授权修改后的来源提示}{tab:tc033}
+\tcrow{用例编号}{TC-033 \quad 对应需求：FR-PPT-03 \quad 对应用例：UC007（异常路径 E3） \quad 验收准则：AC-09}
+\tcrow{测试等级与类别}{系统测试 \quad 类别：负面异常测试 \quad 优先级：P2（次要级）}
+\tcrow{测试目的}{验证嵌入对象的源数据被非授权账号改动后，文档打开时给出来源变更提示，不发生静默替换。}
+\tcrow{预置条件}{1. 含链接图表的演示文稿；2. 一个对 SM-11 有编辑权、但对演示文稿无编辑权的账号。}
+\tcrow{输入数据}{源数据修改：C3 由 800 改为 2\,400。}
+\tcrow{测试步骤}{1. 用无演示文稿权限的账号修改 SM-11 的 C3 并保存；\newline
+2. 由所有者打开含嵌入对象的演示文稿；\newline
+3. 截图记录提示文案与图表显示值；\newline
+4. 选择“不接受更新”，再次打开核对。}
+\tcrow{预期结果\newline（通过准则）}{1. 打开时提示文案逐字为“嵌入对象已变更，请确认数据来源”；\newline
+2. 提示必须出现，不得静默载入变更后的数据；\newline
+3. 用户可选择接受更新（图表按新数据重绘）或保持原显示；\newline
+4. 选择“不接受更新”后再次打开，图表仍为原数据，选择结果被记住；\newline
+5. 演示文稿本身未被改动（未被自动保存）。}
+\end{tctable}
+
+% ==================== 第 4 章 团队分工与贡献度评分 ====================
+\section{项目团队分工与贡献度评分}
+
+\subsection{协作机制}
+本文档由 3 人小组按测试生命周期分工完成，协作遵循三条约定。其一，需求基线唯一：三人均以 SRS V1.0 为唯一输入，不以界面截图或个人理解为依据，凡与 SRS 表述冲突之处先回到 SRS 原文裁决。其二，编号预分配：用例编号在动笔前按模块切分完毕（TC-001 起连续分配），各人只在自己号段内增补，避免编号冲突与追踪矩阵重排。其三，交叉评审：每条用例由非编写人按“预置条件是否可达成、步骤是否可照做、通过准则是否可判定、是否可追溯到 FR 与 AC”四项逐一签署意见，评审意见记入缺陷台账后再行修改。
+
+\subsection{成员分工与贡献度}
+
+\begin{table}[H]
+    \centering
+    \caption{小组成员分工及贡献度评分表}
+    \label{tab:team}
+    \zihao{5}
+    \begin{tabular}{C{1.8cm} C{2.1cm} C{2.4cm} L{5.9cm} C{1.5cm}}
+        \toprule
+        \textbf{成员姓名} & \textbf{学号} & \textbf{团队角色} & \textbf{承担的具体工作} & \textbf{贡献度} \\
+        \midrule
+        贺康华 & 2026220168 & 组长 / 测试负责人 & 测试策略与范围界定；第 1--2 章撰写；追踪矩阵与覆盖率统计；公共模块用例 TC-001--TC-006；全文统稿与格式核查 & 38\% \\
+        \midrule
+        【组员一】 & 【学号】 & 功能测试设计员 & Word 与 Excel 组件用例设计 TC-007--TC-023；正向路径与边界值补充；提示文案逐字比对 & 31\% \\
+        \midrule
+        【组员二】 & 【学号】 & 集成与性能测试设计员 & 跨组件用例 TC-024--TC-033；性能测量方案与工具准备；缺陷分级与执行记录；附录整理 & 31\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{执行排期}
+两轮测试的时间安排与产出见表 \ref{tab:schedule}。第一轮结束必须形成缺陷台账，第二轮只做回归与性能核定，不再新增用例；确需新增时须经组长确认并同步更新追踪矩阵，否则视为范围蔓延。
+
+\begin{table}[H]
+    \centering
+    \caption{测试执行轮次与排期表}
+    \label{tab:schedule}
+    \zihao{5}
+    \begin{tabular}{C{1.9cm} C{2.8cm} C{4.4cm} C{4.2cm}}
+        \toprule
+        \textbf{轮次} & \textbf{时间} & \textbf{执行范围} & \textbf{产出} \\
+        \midrule
+        第一轮 & 第 1 周（12-01 至 12-07） & 全部 P0 与 P1 用例，共 25 条 & 用例执行记录、缺陷台账、追踪矩阵校验结果 \\
+        \midrule
+        第二轮 & 第 2 周（12-08 至 12-13） & P2 用例 8 条 + 第一轮缺陷回归 + 性能指标核定 & 回归记录、性能测量报告、覆盖率复核 \\
+        \midrule
+        评审定稿 & 12-14 & 交叉评审意见闭环、格式与编号核查 & 本文档 V1.0 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% ==================== 附录 A ====================
+\newpage
+\appendix
+\renewcommand{\thetable}{A.\arabic{table}}
+\renewcommand{\thesubsection}{\Alph{section}.\arabic{subsection}}
+\setcounter{table}{0}
+\setcounter{section}{1}
+\phantomsection
+\section*{附录A\quad 大模型辅助写作说明}
+\addcontentsline{toc}{section}{附录A\quad 大模型辅助写作说明}
+
+\subsection{使用概况}
+本文档在写作过程中使用 ChatGPT（文本）与 Gemini（图形）辅助，用途集中于四类：从 SRS 抽取测试范围与用例骨架、追踪矩阵的编号核对、负面用例的场景扩展、以及 LaTeX 长表格与三线表的排版配置。测试数据、通过准则的取值、提示文案的核对结论均由本人及小组成员依据 SRS 原文确定，模型输出在使用前一律回到 SRS 逐条比对。
+
+各环节的工具、用途与落到文档的具体位置见表 \ref{tab:ai1}。“对应文档位置”一列只填可查证的章节号或表号，未落到具体位置的辅助不列入。
+
+\begin{table}[H]
+    \centering
+    \caption{大模型使用环节、工具与对应文档位置}
+    \label{tab:ai1}
+    \zihao{5}
+    \begin{tabular}{C{2.4cm} C{1.9cm} L{5.4cm} L{4.0cm}}
+        \toprule
+        \textbf{环节} & \textbf{工具} & \textbf{用途} & \textbf{对应文档位置} \\
+        \midrule
+        需求梳理 & ChatGPT & 把 SRS 的 7 个用例与 12 条 FR 归并为测试主线 & 第 1.2 节表 \ref{tab:scope} \\
+        用例骨架 & ChatGPT & 按模块给出用例数量分配与编号号段 & 第 2.4 节表 \ref{tab:cover}、图 \ref{fig:dist} \\
+        编号核对 & ChatGPT & 核对 UC、FR、AC 与 TC 的对应关系 & 第 2.4 节表 \ref{tab:trace} \\
+        负面用例扩展 & ChatGPT & 依据异常路径 E1--E3 扩展拦截类场景 & 第 3 章各负面用例，如 \ref{tab:tc002}、\ref{tab:tc013} \\
+        可执行性改写 & ChatGPT & 把定性描述改为可计数、可计时的通过准则 & 各用例“预期结果”栏，如 \ref{tab:tc019} \\
+        流程图初稿 & Gemini & 给出测试到缺陷闭环的流程构图 & 第 2.2 节图 \ref{fig:flow} \\
+        排版配置 & ChatGPT & longtable 跨页表头、三线表与题注位置 & 全文测试用例表格式 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{关键交互记录}
+
+\subsubsection*{记录一：从 SRS 推导测试主线与用例数量}
+\textbf{使用信息}：2026 年 12 月，ChatGPT。用于在动笔前确定文档的章节骨架与用例规模。
+
+\textbf{关键提示词}：“这是一份 Office 套件的 SRS，含 7 个核心用例、12 条功能需求、10 条验收准则。请给出测试用例文档的章节骨架，并说明 7 个用例各应配多少条用例、正负比例如何，不要按界面菜单罗列。”
+
+\textbf{模型答复摘要}：建议按“引言—测试设计方法—用例表—分工—附录”五章组织，每个核心用例配 3--5 条，正负比例约 1:1，并建议负面用例统一按“输入非法—拦截动作—提示文案—数据保全”四段写。
+
+\textbf{个人判断与修改}：采纳章节骨架与 1:1 的正负比例，最终定为 33 条（正向 13、负面 15、边界 5）。未采纳“每用例 3--5 条”的上限，原因是 SRS 的 7 份用例规约共给出 21 条异常路径，若按上限配置会有一半异常路径无用例覆盖，与评分要点“包含充分负面用例”直接冲突。四段式写法被保留并扩为五段，增加了“数据保全”这一独立判定项。
+
+\textbf{核查过程}：逐条统计 UC001--UC007 规约中的异常路径数量（分别为 3、3、3、3、3、3、3，合计 21），确认负面用例 15 条已覆盖其中主干场景，其余 6 条并入相邻用例的复判定项，并在表 \ref{tab:trace} 中标注。
+
+\textbf{交互链接}：未保存分享链接，关键提示词与结论如上。
+
+\subsubsection*{记录二：追踪矩阵的编号对齐}
+\textbf{使用信息}：2026 年 12 月，ChatGPT。用于核对用例与验收准则的映射。
+
+\textbf{关键提示词}：“按给定清单把 UC、FR、AC、TC 做成双向追踪矩阵，注意一个用例可能对应多条 AC，一条 AC 也可能被多条用例覆盖。”
+
+\textbf{模型答复摘要}：给出初版矩阵，把 UC001 映射到 AC-01 与 AC-05，把 UC006 映射到 AC-04。
+
+\textbf{个人判断与修改}：未采用该映射。回到 SRS 第 5 章核对后发现 AC-05 实为 FR-WRD-03（修订批注）的验收准则，UC001 应对应 AC-01、AC-02、AC-03；UC006 应对应 AC-08 而非 AC-04。据此重排表 \ref{tab:trace}，并增加“全模块—AC-10”一行，使 9 项性能指标有明确落点。
+
+\textbf{核查过程}：把 SRS 表 5-1 的 10 行逐行抄录，与矩阵逐格比对，确认 10 条 AC 全部出现且无错配；同时统计覆盖率，得 7/7、12/12、10/10 三项 100\%。
+
+\textbf{交互链接}：未保存分享链接。
+
+\subsubsection*{记录三：负面用例的成组扩展}
+\textbf{使用信息}：2026 年 12 月，ChatGPT。用于把异常路径扩写为可执行的负面用例。
+
+\textbf{关键提示词}：“SRS 规定打开损坏文件时提示‘文件格式不受支持或已损坏，无法打开’。围绕这条异常路径，请给出等价类与边界值的拆分思路，并说明每类需要几个样本。”
+
+\textbf{模型答复摘要}：建议按“格式伪造、文件头损坏、内容截断”三类各设样本，并提示应校验原文件未被修改。
+
+\textbf{个人判断与修改}：采纳三类划分中的前两类，合并为 TC-002 的两个样本（SM-04、SM-05）；“内容截断”一类未采纳，原因是 SRS 未对其规定独立提示语，强行拆分会出现两条用例共用同一通过准则、无法区分。另接受“校验原文件未被修改”的建议，在 TC-002 中增加 MD5 比对步骤，这一步模型并未给出具体判定方式，由本人补为“执行前后 MD5 一致且时间戳未刷新”。
+
+\textbf{核查过程}：核对 SRS 的 FR-COM-01 原文，确认提示语为“文件格式不受支持或已损坏，无法打开”，并据此把文档中曾出现的“内容已损坏”写法全部改回原文；全文检索确认无残留改写版本。
+
+\textbf{交互链接}：未保存分享链接。
+
+\subsubsection*{记录四：把定性描述改为可判定准则}
+\textbf{使用信息}：2026 年 12 月，ChatGPT。用于检查“预期结果”一栏的可判定性。
+
+\textbf{关键提示词}：“下面这些预期结果里哪些不能客观判定，请指出并给出可判定的改法：①重算速度要快；②提示信息友好；③图表能正常显示；④修订记录完整。”
+
+\textbf{模型答复摘要}：指出四项均不可判定，建议改为带数值、带文案、带计数条件的表述。
+
+\textbf{个人判断与修改}：采纳该判断，但不采用模型给出的具体数值（模型建议“重算不超过 3 秒”）。改法以 SRS 表 3-2 为准：10 万行重算取 $\le 2.0$\,s，测量方式由本人补为“连续 5 次取中位数，关闭常驻程序”，避免单次测量的偶然性。提示类判定统一改为“文案逐字比对”，并在第 1.3 节把它写成执行约束。
+
+\textbf{核查过程}：把全文 33 条用例的“预期结果”栏逐条过筛，凡出现“正常”“良好”“合理”“快速”字样的条目一律重写；最终全文检索该四词，仅在解释性文字中出现，判定栏内为零。
+
+\textbf{交互链接}：未保存分享链接。
+
+\subsubsection*{记录五：长表格排版与跨页表头}
+\textbf{使用信息}：2026 年 12 月，ChatGPT。用于测试用例表的 LaTeX 排版。
+
+\textbf{关键提示词}：“用 longtable 排 33 张两列测试用例表，要求表题在上、跨页时重复表头、列宽 2.5cm 与 11.9cm，正文五号。”
+
+\textbf{模型答复摘要}：给出 longtable 的跨页表头命令（endfirsthead 与 endhead）与表题命令 caption 的组合写法，并提示列宽之和须扣除列间距才不溢出。
+
+\textbf{个人判断与修改}：采纳宏包方案，但模型给出的列宽合计 14.9\,cm，再加四倍列间距（tabcolsep 取 6\,pt）即会超出 15\,cm 版心；本人把列间距调为 3\,pt，并把列宽改为 2.5\,cm 与 11.9\,cm，实测不溢出。跨页续表处模型只给空表头，本人改为显示“（续表）”并保留上下横线，便于装订后识别。
+
+\textbf{核查过程}：编译两遍后逐页检查：33 张表的题注均在表上方、编号连续无跳号；抽查 3 张跨页表确认第二页有表头；对比 SRS 的页边距与字号，确认两文档版式一致。
+
+\textbf{交互链接}：未保存分享链接。
+
+\subsection{具体句子、段落与图表的辅助与修改明细}
+表 \ref{tab:ai2} 逐项列出模型介入的具体位置、初稿要点与定稿改法，便于评阅时对照原文核验。
+
+\begin{table}[H]
+    \centering
+    \caption{大模型辅助的具体句子、段落与表格及人工修改明细}
+    \label{tab:ai2}
+    \zihao{5}
+    \begin{tabular}{C{0.9cm} L{3.2cm} L{4.0cm} L{3.6cm}}
+        \toprule
+        \textbf{序号} & \textbf{文档位置} & \textbf{模型初稿要点} & \textbf{定稿采用与人工修改} \\
+        \midrule
+        1 & 第 1.2 节表 \ref{tab:scope} & 按“文件、编辑、插入、审阅、视图”菜单分组列出测试点 & 改为按 SRS 模块分组（公共底座/Word/Excel/PPT），并逐行标注对应用例 \\
+        \midrule
+        2 & 第 2.2 节边界值段落 & 建议测“密码 6--32 位”“图片 49.5\,MB 与 51.2\,MB” & 整段删除。SRS 无密码策略与图片体积条款，属凭空造阈值；改取 SRS 已有的 60\,s、50\,MB、500\,MB、30 个版本、5\,000 条修订等 \\
+        \midrule
+        3 & 第 2.4 节表 \ref{tab:trace} & UC001 映射 AC-01、AC-05；UC006 映射 AC-04 & 按 SRS 表 5-1 重排为 AC-01/02/03 与 AC-08，并补 AC-10 的落点行 \\
+        \midrule
+        4 & 表 \ref{tab:tc002} 预期结果 & 初稿写“弹窗提示文件异常” & 改为 SRS 原句“文件格式不受支持或已损坏，无法打开”，并增加 MD5 与时间戳不变的判定 \\
+        \midrule
+        5 & 表 \ref{tab:tc019} 预期结果 & 初稿写“重算速度较快，无明显卡顿” & 改为“重算耗时中位数 $\le 2.0$\,s，连续 5 次取中位数”，测量条件写入表 \ref{tab:env} \\
+        \midrule
+        6 & 表 \ref{tab:tc006} 用例设定 & 建议测 1\,GB 文件并断言“拒绝打开” & 改为 500\,MB 容量下限，只判可用性与数据完整性；SRS 未规定超限拒绝行为，不构造无需求出处的判定 \\
+        \midrule
+        7 & 第 2.2 节图 \ref{fig:flow} & Gemini 返回位图，箭头与文字在缩放后发虚 & 保留构图，按 SRS 的 TikZ 配色与字号重绘为矢量图，节点文字与正文术语统一 \\
+        \midrule
+        8 & 全文表格 & 建议用三线表，但未给跨页方案 & 用例表统一用 longtable 两列表，题注在上、跨页重复表头；其余统计表用 booktabs 三线表 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{核查记录汇总}
+凡未能回到 SRS 原文确认的内容不写入本文档。核验方式见表 \ref{tab:ai3}。
+
+\begin{table}[H]
+    \centering
+    \caption{关键内容与需求条款的核验方式}
+    \label{tab:ai3}
+    \zihao{5}
+    \begin{tabular}{C{3.2cm} C{2.6cm} L{8.4cm}}
+        \toprule
+        \textbf{核验对象} & \textbf{核验渠道} & \textbf{核验内容与结论} \\
+        \midrule
+        7 个核心用例 & SRS 第 4.2 节 & 用例编号、参与者、基本路径与异常路径逐条抄录，确认 TC 与 UC 的对应无错位 \\
+        \midrule
+        12 条功能需求 & SRS 第 3.1 节 & 逐条比对 FR 编号与内容，确认 12 条全部有测试用例覆盖 \\
+        \midrule
+        10 条验收准则 & SRS 第 5 章表 5-1 & 逐行核对 AC 与 FR 的对应关系，修正 2 处错配（见记录二） \\
+        \midrule
+        9 项性能指标 & SRS 表 3-2 & 数值、单位与测量条件逐项对齐；未给数值的指标不设边界 \\
+        \midrule
+        异常提示文案 & SRS 各用例规约 E1--E3 & 13 条提示语逐字抄录，全文检索确认无改写、无增字漏字 \\
+        \midrule
+        环境与样本 & SRS 第 3.5 节 & 基准/性能两套环境参数取自 SRS 推荐配置；样本体积与容量指标对应 \\
+        \midrule
+        GB/T 8567 与 GB/T 15532 & 标准原文 & 核对文档结构与测试文档要素的表述，确认用例要素项与标准一致 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{未采纳的建议}
+表 \ref{tab:ai4} 列出模型提出但未进入本文档的建议及理由。保留此表的目的，是说明模型输出在本文档中始终处于“待核”状态，而非结论来源。
+
+\begin{table}[H]
+    \centering
+    \caption{未采纳的模型建议与理由}
+    \label{tab:ai4}
+    \zihao{5}
+    \begin{tabular}{L{6.6cm} L{8.0cm}}
+        \toprule
+        \textbf{建议} & \textbf{未采纳的理由} \\
+        \midrule
+        按软件界面菜单逐项罗列测试点 & 会把文档写成功能清单，失去与 SRS 用例的对应关系，且无法体现测试设计方法 \\
+        \midrule
+        增加密码复杂度、图片体积等边界用例 & SRS 未规定相关条款，属无需求出处的用例，直接损害可追溯性评分项 \\
+        \midrule
+        把通过准则写成“功能正常、界面友好” & 不可客观判定，执行人之间会产生口径分歧，违背“可验证”要求 \\
+        \midrule
+        每个用例配 5--8 条异常分支，扩大覆盖面 & 会导致同一异常被反复拆分、通过准则重复，降低文档信息密度；改为主干场景单列、支线并入复判定 \\
+        \midrule
+        用截图位图展示测试执行过程 & 位图放大后文字发虚、字体不统一；改为文字化步骤与表格记录，必要图形用 TikZ 矢量绘制 \\
+        \midrule
+        在正文中直接引用模型生成的测试数据 & 数据须可复现，改为在表 \ref{tab:sample} 中固化为带编号的样本集 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{声明}
+本文档使用 ChatGPT 与 Gemini 辅助完成需求梳理、用例骨架、编号核对、负面场景扩展、可执行性改写与排版配置，未使用模型直接生成整章内容并原样提交。测试范围界定、用例优先级判定、通过准则取值、提示文案核对与追踪矩阵结论由本人及小组成员依据 SRS V1.0 组织确定，全文内容由小组成员共同承担。
+
+\vspace{0.8cm}
+\noindent 签名：\underline{\hspace{4.5cm}} \hfill 日期：\underline{\hspace{4cm}}
+
+\end{document}

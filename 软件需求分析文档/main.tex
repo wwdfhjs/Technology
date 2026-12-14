@@ -1,4 +1,4 @@
-% !TEX program = xelatex
+﻿% !TEX program = xelatex
 \documentclass[UTF8, zihao=-4, a4paper, oneside]{ctexart}
 
 % ==================== 1. 基础宏包与页面设置 ====================
@@ -17,19 +17,28 @@
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 \usepackage{titletoc}
-\usepackage{amsmath}      % 提供 \text{}（用于 $\le 3.0\text{s}$ 等数学单位）
-\usepackage{amssymb}      % 用于附录复选框 $\square$
+\usepackage{amsmath}      % 提供 \text{} 与 \numberwithin
+\usepackage{amssymb}      % 用于附录复选框
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,shapes.multipart,fit,backgrounds,calc}
+\usepackage{float}
 \usepackage[hidelinks]{hyperref}
 
 % ==================== 2. 字体与行距硬性规范 ====================
-% 英文：Times New Roman；中文：宋体小四号；1.5倍行距
 \setmainfont{Times New Roman}
 \setsansfont{Arial}
 \setmonofont{Courier New}
 \onehalfspacing
+\xeCJKsetup{AutoFakeBold=true}
 
-% 图表标题规范：小五号楷体（参考重邮模板）
-% caption 宏包不认识 ctex 的 \kaishu，需先用 \DeclareCaptionFont 注册为字体选项
+% 中文段落首行缩进两字（图表内文字不缩进）
+\usepackage{etoolbox}
+\setlength{\parindent}{2\ccwd}
+\setlength{\parskip}{0pt}
+\AtBeginEnvironment{tikzpicture}{\setlength{\parindent}{0pt}}
+\usepackage{indentfirst}
+
 \DeclareCaptionFont{kaishu}{\kaishu}
 \DeclareCaptionFont{xiaowu}{\zihao{-5}}
 \captionsetup{
@@ -39,7 +48,22 @@
 \captionsetup[table]{position=top}
 \captionsetup[figure]{position=bottom}
 
-% ==================== 3. 标题格式（一级标题黑体三号居中） ====================
+% ==================== 3. 图表主题色与编号（章-序） ====================
+\definecolor{deepblue}{HTML}{1F4E79}
+\definecolor{midblue}{HTML}{2E75B6}
+\definecolor{paleblue}{HTML}{E9F1F8}
+\definecolor{linegray}{HTML}{6B7A88}
+\definecolor{accent}{HTML}{C0504D}
+
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\renewcommand{\thesection}{第\chinese{section}章}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
+\renewcommand{\thefigure}{\arabic{section}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{section}.\arabic{table}}
+
+% ==================== 4. 标题格式（一级标题黑体三号居中） ====================
 \titleformat{\section}
   {\centering\heiti\zihao{3}}
   {第\chinese{section}章}{1em}{}
@@ -58,19 +82,23 @@
 % 页眉页脚设置（正文起始）
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[C]{\kaishu\zihao{5} Office 综合办公软件套件需求规格说明书（SRS）}
+\fancyhead[C]{\kaishu\zihao{5} Office 综合办公软件套件软件需求规格说明书（SRS）}
 \fancyfoot[C]{\zihao{-5} \thepage}
+\setlength{\headheight}{13pt}
+\setlength{\tabcolsep}{4pt}
 \renewcommand{\headrulewidth}{0.4pt}
 
-% 定义自定义列类型（方便用例规约表自动换行）
+% 自定义列类型
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+   
+% 用例规约表通用行内格式
+\newcommand{\ucline}[1]{\textbf{#1}}
 
 \begin{document}
 
-% ==================== 4. 封面页（融合重邮视觉与SRS版本信息） ====================
+% ==================== 封面页 ====================
 \begin{titlepage}
-    % 封面居中校徽水印
     \AddToShipoutPictureBG*{%
         \AtPageCenter{%
             \makebox(0,0){\includegraphics[width=0.78\paperwidth]{../封面_校名水印.png}}%
@@ -89,7 +117,6 @@
 
     \vspace{0.8cm}
     \begin{center}
-        % 红字校名图片
         \includegraphics[width=0.65\textwidth]{../封面_校名红字.png}
 
         \vspace{1.0cm}
@@ -104,14 +131,14 @@
         \songti\zihao{4}
         \renewcommand{\arraystretch}{1.55}
         \begin{tabular}{rc}
-            \textbf{学年学期：} & \underline{\makebox[7.5cm][c]{2026--2027学年秋学期}} \\
+            \textbf{学年学期：} & \underline{\makebox[7.5cm][c]{2026--2027 学年第一学期}} \\
             \textbf{课程名称：} & \underline{\makebox[7.5cm][c]{技术文档写作}} \\
-            \textbf{学生学院：} & \underline{\makebox[7.5cm][c]{软件工程学院（请修改）}} \\
-            \textbf{专业班级：} & \underline{\makebox[7.5cm][c]{XXXXXXXX（请修改）}} \\
-            \textbf{学生学号：} & \underline{\makebox[7.5cm][c]{202XXXXXXX（请修改）}} \\
+            \textbf{学生学院：} & \underline{\makebox[7.5cm][c]{计算机科学与技术学院}} \\
+            \textbf{专业班级：} & \underline{\makebox[7.5cm][c]{软件工程 Z1312603 班}} \\
+            \textbf{学生学号：} & \underline{\makebox[7.5cm][c]{2026220168}} \\
             \textbf{学生姓名：} & \underline{\makebox[7.5cm][c]{贺康华}} \\
-            \textbf{指导教师：} & \underline{\makebox[7.5cm][c]{蒋牧}} \\
-            \textbf{完成日期：} & \underline{\makebox[7.5cm][c]{2026年XX月XX日}} \\
+            \textbf{指导教师：} & \underline{\makebox[7.5cm][c]{蒋敉}} \\
+            \textbf{完成日期：} & \underline{\makebox[7.5cm][c]{2026 年 12 月 14 日}} \\
         \end{tabular}
     \end{center}
 
@@ -121,328 +148,1064 @@
     \end{center}
 \end{titlepage}
 
-% ==================== 5. 文档版本修订记录（SRS硬性要求） ====================
+% ==================== 文档版本修订记录 ====================
 \thispagestyle{empty}
 \begin{center}
     {\heiti\zihao{3} 文档版本修订记录}
 \end{center}
 \vspace{0.5cm}
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
-    \caption{文档修订历史}
-    \label{tab:version}
-    \begin{tabular}{C{2cm} C{2.8cm} C{5.5cm} C{2.5cm}}
+    \zihao{5}
+    \begin{tabular}{C{1.9cm} C{2.7cm} L{5.9cm} C{2.4cm}}
         \toprule
         \textbf{版本号} & \textbf{修订日期} & \textbf{修订内容说明} & \textbf{编写/修订人} \\
         \midrule
-        V0.1 & 2026-11-XX & 完成文档大纲规划与系统概述初稿 & XXX \\
-        V0.5 & 2026-11-XX & 补充 Word/Excel/PPT 功能需求与用例模型 & XXX \\
-        V1.0 & 2026-12-XX & 完善量化性能指标、验收准则及附录，定稿提交 & XXX \\
+        V0.1 & 2026-11-18 & 完成选题论证、文档大纲规划与第 1--2 章初稿 & 贺康华 \\
+        V0.5 & 2026-12-02 & 补充 Word/Excel/PowerPoint 三组件功能需求与用例模型 & 贺康华 \\
+        V0.9 & 2026-12-10 & 完善量化性能指标、验收准则，图形改为矢量图 & 贺康华 \\
+        V1.0 & 2026-12-14 & 补充附录大模型辅助说明，完成全文一致性与格式核查，定稿 & 贺康华 \\
         \bottomrule
     \end{tabular}
 \end{table}
 
 \newpage
 
-% ==================== 6. 自动生成目录 ====================
+% ==================== 目录 ====================
 \thispagestyle{empty}
 \renewcommand{\contentsname}{\centering\heiti\zihao{3} 目\qquad 录}
+\setcounter{tocdepth}{3}
 \tableofcontents
 \newpage
 
-% 正文页码从 1 开始
 \setcounter{page}{1}
 
-% ==================== 7. 正文章节框架 ====================
-
+% ==================== 第 1 章 引言 ====================
 \section{引言}
 
 \subsection{编写目的}
-本软件需求规格说明书（Software Requirements Specification，简称 SRS）旨在清晰、无歧义地定义《Office 综合办公软件套件》（涵盖文字处理组件 Word、电子表格组件 Excel、演示文稿组件 PowerPoint 及公共云端协同底座）的功能边界、性能指标、数据结构与外部接口。
+本文档为《Office 综合办公软件套件》的软件需求规格说明书（Software Requirements Specification，以下简称 SRS）。文档以黑盒视角界定目标系统对外可观测的功能、性能、数据、接口与环境需求，作为后续概要设计、详细设计、测试用例编写及课程验收的共同基准。
 
-本文档的预期读者包括：系统架构师、软件开发工程师、软件测试工程师（作为后续编写《软件测试用例文档》的直接依据）以及课程评审教师。
+本文档的预期读者包括：系统架构师与开发工程师（据此开展设计实现）、测试工程师（据此编写《软件测试用例文档》）、课程评审教师（据此核对需求文档的八大特性与评分要点）。本文档不描述系统的内部算法实现、代码组织方式与项目进度计划。
 
 \subsection{项目背景与系统范围}
-\begin{itemize}[noitemsep]
-    \item \textbf{软件名称}：Office 综合办公软件套件（V1.0）。
-    \item \textbf{系统范围（做什么）}：提供跨组件的文档创建与云端同步、长文档富文本排版与审阅修订、电子表格公式计算与数据透视可视化、演示文稿版式设计与动画放映，以及组件间动态数据嵌入联动功能。
-    \item \textbf{系统边界（不做什么）}：本文档仅将目标系统作为黑盒描述外部可观测行为，不包含底层渲染引擎算法实现、具体编程语言选型及项目开发进度计划。
+
+\subsubsection{项目背景}
+日常办公场景中，文字、表格与演示三类文档往往由不同工具分别处理，跨工具搬运数据需要反复复制粘贴，版本分散在个人终端，多人协作时难以确认“哪一份是最新稿”。本系统将文字处理（Word）、电子表格（Excel）、演示文稿（PowerPoint）与公共云端协同底座整合为统一套件，在保持三类文档各自专业能力的前提下，打通文档之间的数据引用与版本管理。
+
+\subsubsection{系统范围}
+\begin{itemize}[noitemsep, topsep=2pt]
+    \item \textbf{做什么}：多格式文档的新建、打开、保存与导出；云端自动保存与历史版本回溯；文档权限分级共享；长文档富文本编辑、目录生成与修订批注；表格公式计算、筛选排序、数据透视与图表；幻灯片母版、动画时序与放映；跨组件图表链接与演示者视图。
+    \item \textbf{不做什么}：不规定排版引擎、公式计算引擎的内部算法；不规定具体编程语言、框架与数据库产品（仅在 3.5.2 节给出开发环境约束）；不涉及商业计费、账号实名认证等本课程范围外的业务。
 \end{itemize}
 
 \subsection{术语、定义和缩略语}
-\begin{table}[htbp]
+本文档中反复出现的专业术语与缩略语，其含义按表 \ref{tab:terms} 唯一约定，全文不得另作解释。
+\begin{table}[H]
     \centering
     \caption{术语与缩略语定义表}
     \label{tab:terms}
-    \begin{tabular}{C{3.2cm} C{3.5cm} L{7.3cm}}
+    \zihao{5}
+    \begin{tabular}{C{2.6cm} C{4.0cm} L{7.2cm}}
         \toprule
         \textbf{术语/缩略语} & \textbf{英文全称} & \textbf{唯一含义界定} \\
         \midrule
-        SRS & Software Requirements Specification & 软件需求规格说明书，作为需求验收与测试设计的契约性基准文档。 \\
-        OOXML & Office Open XML & 基于 XML 的办公文档开放格式标准，包含 \texttt{.docx}、\texttt{.xlsx} 与 \texttt{.pptx}。 \\
-        修订模式 & Track Changes & Word 组件中的编辑状态，开启后系统自动记录所有文本插入、删除及格式变更痕迹。 \\
-        数据透视表 & Pivot Table & Excel 组件中用于对结构化数据按多维度进行动态汇总、交叉统计的交互式分析表。 \\
-        幻灯片母版 & Slide Master & PowerPoint 组件中控制所有关联幻灯片统一版式、字体、配色与占位符的顶层模板。 \\
+        SRS & Software Requirements Specification & 软件需求规格说明书，作为需求验收与测试设计基准的契约性文档。 \\
+        OOXML & Office Open XML & 基于 XML 的办公文档开放格式标准（ECMA-376），包含 \texttt{.docx}、\texttt{.xlsx}、\texttt{.pptx}。 \\
+        修订模式 & Track Changes & Word 组件中的编辑状态，开启后系统记录文本插入、删除及格式变更的痕迹与作者、时间。 \\
+        批注 & Comment & 附着于选中文本或对象的独立意见卡片，不改变正文内容，可回复与标记为已解决。 \\
+        数据透视表 & Pivot Table & Excel 组件中按行、列、值字段对结构化数据做多维汇总的交互式分析表。 \\
+        幻灯片母版 & Slide Master & PowerPoint 组件中统一控制版式、字体、配色与占位符的顶层模板。 \\
+        演示者视图 & Presenter View & 双屏放映时仅演讲者可见的界面，显示当前页、下一页预览、备注与计时。 \\
         \bottomrule
     \end{tabular}
 \end{table}
 
 \subsection{参考资料}
-\begin{enumerate}[label={[\arabic*]}, noitemsep]
+\begin{enumerate}[label={[\arabic*]}, noitemsep, topsep=2pt]
     \item IEEE Std 830-1998, IEEE Recommended Practice for Software Requirements Specifications [S].
     \item GB/T 8567-2006, 计算机软件文档编制规范 [S].
-    \item 《技术文档写作》课程讲义第三章（Software Requirements Specification）[Z].
+    \item ECMA-376, Office Open XML File Formats, 5th Edition [S].
+    \item Object Management Group. OMG Unified Modeling Language Specification, Version 2.5.1 [S]. 2017.
+    \item 重庆邮电大学. 本科毕业设计（论文）撰写规范 [Z].
+    \item 《技术文档写作》课程讲义第三章：Software Requirements Specification [Z].
 \end{enumerate}
 
-% ----------------------------------------------------
+% ==================== 第 2 章 系统概述 ====================
 \section{系统概述}
 
 \subsection{开发背景与系统目标}
-随着数字化协同办公的普及，单一文档工具已难以满足复杂业务场景下的文字撰写、数据分析与成果汇报需求。本系统旨在构建一套统一数据结构、统一交互界面且支持实时云端协同的综合办公软件套件，消除 Word、Excel 与 PowerPoint 之间的数据孤岛。
+随着协同办公成为常态，用户对文档工具的要求已从“能编辑”转向“能协同、能复用、能追溯”。本系统的建设目标包括三点：其一，以统一的文档模型与界面语言承载三类文档，降低跨组件切换成本；其二，以云端增量保存与版本快照解决“版本散落、定稿不明”的问题；其三，以链接数据方式打通表格与文档、演示之间的数据引用，使源数据变更后引用处同步更新。
+
+系统定位为通用办公生产力工具，不针对特定行业业务流程做定制开发；所有功能均以最终用户在客户端与浏览器上的可观测行为加以定义。
 
 \subsection{用户特点}
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{目标用户分类与特征分析表}
     \label{tab:users}
-    \begin{tabular}{C{3cm} C{3cm} C{2.5cm} L{5.5cm}}
+    \zihao{5}
+    \begin{tabular}{C{2.9cm} C{3.4cm} C{2.0cm} L{5.4cm}}
         \toprule
         \textbf{用户角色} & \textbf{计算机水平} & \textbf{使用频率} & \textbf{核心业务诉求} \\
         \midrule
-        普通办公用户 & 具备基础软件操作能力 & 每日高频 & 快速创建常规文档、表格与幻灯片，完成日常录入与云端保存。 \\
-        专业排版与审阅人员 & 熟悉样式、修订与长文档规范 & 每周多次 & 使用多级标题样式、自动目录、批注与修订功能进行长文档协作定稿。 \\
-        数据分析员 & 掌握函数公式与统计分析概念 & 每日高频 & 利用函数、数据透视表及可视化图表处理大规模业务数据。 \\
-        演示文稿制作与汇报人 & 熟悉视觉排版与多媒体交互 & 每周多次 & 设计统一母版与动画时序，嵌入动态图表并在演示者视图下流畅放映。 \\
+        普通办公用户 & 具备基础软件操作能力，熟悉常用快捷键 & 每日高频 & 快速新建与编辑常规文档、表格与幻灯片，完成录入、排版与云端保存。 \\
+        专业排版与审阅人员 & 熟悉样式体系、长文档规范与修订流程 & 每周多次 & 使用多级标题样式、自动目录、批注与修订完成长文档协作定稿。 \\
+        数据分析员 & 掌握函数公式、数据透视与统计口径 & 每日高频 & 处理万行级业务数据，完成汇总、筛选、透视与图表呈现。 \\
+        演示文稿制作与汇报人 & 熟悉视觉排版、动画与现场放映 & 每周多次 & 统一母版版式、编排动画时序，嵌入动态图表并在双屏下放映。 \\
         \bottomrule
     \end{tabular}
 \end{table}
 
 \subsection{系统功能结构图及其描述}
-系统采用“1 个公共基础底座 + 3 大核心业务组件”的模块化架构，整体功能划分如图 \ref{fig:arch} 所示。
+系统采用“1 个公共基础底座 + 3 大核心业务组件”的模块划分：公共底座负责文档生命周期、云端同步与权限；三大组件分别承担文字、表格、演示的专业处理；跨组件联动作为组件间的连接能力挂在演示组件与文字组件之上。整体功能结构如图 \ref{fig:arch} 所示。
 
-% 请使用 PlantUML 或 Draw.io 绘制功能结构图导出为 PDF/PNG 后取消下方注释
-\begin{figure}[htbp]
-    \centering
-    % \includegraphics[width=0.88\textwidth]{fig_architecture.pdf}
-    \fbox{\parbox[c][4.5cm][c]{0.85\textwidth}{\centering 【此处插入图 1：Office 综合办公软件套件功能结构图】\\（包含：公共基础与云端协同模块、Word文字处理、Excel电子表格、PowerPoint演示文稿）}}
-    \caption{Office 综合办公软件套件功能结构图}
-    \label{fig:arch}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  root/.style={draw=deepblue,fill=paleblue,rounded corners=2pt,minimum width=6.8cm,minimum height=0.9cm,align=center,font=\small\bfseries},
+  comp/.style={draw=midblue,fill=white,rounded corners=2pt,text width=3.1cm,minimum height=1.1cm,align=center,font=\footnotesize\bfseries,inner sep=2pt},
+  leaf/.style={draw=black!35,fill=black!2,text width=3.0cm,minimum height=0.85cm,align=center,font=\scriptsize,inner sep=2pt},
+  ln/.style={draw=linegray,line width=0.5pt}
+]
+\node[root] (root) at (0,0) {Office 综合办公软件套件（V1.0）};
+
+\node[comp] (c1) at (-5.1,-1.75) {公共基础与\\云端协同};
+\node[comp] (c2) at (-1.7,-1.75) {Word\\文字处理};
+\node[comp] (c3) at (1.7,-1.75) {Excel\\电子表格};
+\node[comp] (c4) at (5.1,-1.75) {PowerPoint\\演示文稿};
+
+\draw[ln] (root.south) -- (0,-1.15);
+\draw[ln] (-5.1,-1.15) -- (5.1,-1.15);
+\foreach \x in {-5.1,-1.7,1.7,5.1} { \draw[ln] (\x,-1.15) -- (\x,-1.2); }
+
+% 公共底座
+\node[leaf] (a1) at (-5.1,-2.95) {多格式新建\\打开/保存/导出};
+\node[leaf] (a2) at (-5.1,-3.80) {云端自动保存\\与版本回溯};
+\node[leaf] (a3) at (-5.1,-4.65) {权限分级共享};
+% Word
+\node[leaf] (b1) at (-1.7,-2.95) {富文本编辑与\\1--9 级样式};
+\node[leaf] (b2) at (-1.7,-3.80) {自动目录\\生成与更新};
+\node[leaf] (b3) at (-1.7,-4.65) {修订模式与\\批注管理};
+% Excel
+\node[leaf] (d1) at (1.7,-2.95) {单元格录入与\\公式函数};
+\node[leaf] (d2) at (1.7,-3.80) {筛选排序与\\条件格式};
+\node[leaf] (d3) at (1.7,-4.65) {数据透视表\\与图表};
+% PPT
+\node[leaf] (e1) at (5.1,-2.95) {母版与统一\\版式设计};
+\node[leaf] (e2) at (5.1,-3.80) {切换与动画\\时序编排};
+\node[leaf] (e3) at (5.1,-4.65) {演示者视图\\与双屏放映};
+
+\foreach \x/\lab in {-5.1/a,-1.7/b,1.7/d,5.1/e} {
+  \draw[ln] (\x,-2.30) -- (\x,-2.45) -- (\x-1.68,-2.45) -- (\x-1.68,-4.65);
+  \draw[ln] (\x-1.68,-2.95) -- (\x-1.53,-2.95);
+  \draw[ln] (\x-1.68,-3.80) -- (\x-1.53,-3.80);
+  \draw[ln] (\x-1.68,-4.65) -- (\x-1.53,-4.65);
+  \draw[ln] (\x,-2.30) -- (\x,-2.53);
+}
+\end{tikzpicture}
+\caption{Office 综合办公软件套件功能结构图}
+\label{fig:arch}
 \end{figure}
 
-% ----------------------------------------------------
+各模块职责的概要描述如下：
+
+\textbf{（1）公共基础与云端协同}：承担文档从创建到归档的全生命周期管理，包括多格式文件的打开、保存与导出，定时增量保存与版本快照，以及按“仅查看／可批注／可编辑”三档控制协作者权限。该模块不介入文档内容的编辑逻辑，只提供存储、版本与权限服务。
+
+\textbf{（2）Word 文字处理}：承担长文档的编辑与定稿，包括富文本录入、1--9 级标题样式、题注与交叉引用、自动目录生成与更新，以及修订模式下的痕迹记录与批注往来。
+
+\textbf{（3）Excel 电子表格}：承担结构化数据的录入与计算，包括单元格数据类型校验、公式与内置函数、筛选排序与条件格式、数据透视表与图表生成；单元格依赖关系变化时同步触发重算。
+
+\textbf{（4）PowerPoint 演示文稿}：承担演示内容的设计与放映，包括母版与版式设计、切换与动画时序编排、演示者视图与双屏输出。
+
+\textbf{（5）跨组件联动}：以链接数据方式把 Excel 图表嵌入 Word 或 PowerPoint，源数据变更后引用处按刷新策略同步；该能力在功能需求中由 FR-PPT-03 与 FR-XLS-03 共同约束。
+
+\subsection{假设与依赖约束}
+\begin{itemize}[noitemsep, topsep=2pt]
+    \item \textbf{假设 1}：用户终端具备图形界面与标准输入设备，客户端屏幕分辨率不低于 $1280\times768$。
+    \item \textbf{假设 2}：云端服务已部署且域名可解析；用户已完成账号登录并具备目标文档的访问权限。
+    \item \textbf{依赖 1}：本地文件读写依赖操作系统的文件系统服务与剪贴板服务；跨组件粘贴依赖剪贴板对 OOXML 图元格式的支持。
+    \item \textbf{依赖 2}：中文排版依赖系统已安装的宋体、黑体、楷体等标准字体；缺失时以系统默认字体回退，不回退不得改变版式结构。
+    \item \textbf{依赖 3}：双屏放映依赖操作系统识别到第二台显示设备，并通过 HDMI 或 DisplayPort 建立扩展显示。
+\end{itemize}
+
+% ==================== 第 3 章 需求规定 ====================
 \section{需求规定}
 
 \subsection{功能需求}
-（注：遵循“黑盒原则”与“确定性词语规范”，全部采用“系统必须……”的肯定句式描述。）
+本节按“公共底座—Word—Excel—PowerPoint”顺序逐条编号描述功能需求。全部需求采用“系统必须……”的确定性句式，只描述对外可观测的输入、处理与输出，不涉及实现方式；每条需求均给出唯一的 FR 编号，供后续用例、验收准则与测试用例双向追溯。
 
 \subsubsection{公共基础与云端协同模块（FR-COM）}
-\begin{itemize}[noitemsep]
-    \item \textbf{FR-COM-01（多格式文件管理）}：系统必须支持新建、打开、保存及导出 \texttt{.docx}、\texttt{.xlsx}、\texttt{.pptx} 与 \texttt{.pdf} 格式文件；当用户打开损坏或不支持的文件格式时，系统必须弹出明确提示信息：“文件格式不受支持或已损坏，无法打开”。
-    \item \textbf{FR-COM-02（自动保存与版本回溯）}：在云端登录状态下，系统必须每 60 秒自动保存一次文档增量变更，并支持用户按时间戳查看不少于 30 个历史版本及执行一键恢复。
-    \item \textbf{FR-COM-03（权限分级共享）}：文档所有者必须能够生成分享链接，并精确指定协作者的访问权限为“仅查看”、“可批注”或“可编辑”三类之一。
+\begin{itemize}[noitemsep, topsep=2pt, leftmargin=1.6em]
+    \item \textbf{FR-COM-01（多格式文件管理）}：系统必须支持新建、打开、保存及导出 \texttt{.docx}、\texttt{.xlsx}、\texttt{.pptx} 与 \texttt{.pdf} 四种格式的文件。当用户打开的文件格式不受支持或文件已损坏时，系统必须终止打开动作并弹出提示“文件格式不受支持或已损坏，无法打开”，同时保留原文件不做任何修改。
+    \item \textbf{FR-COM-02（自动保存与版本回溯）}：用户在登录云端账号状态下，系统必须每 60 秒对被修改文档执行一次增量保存；系统必须为每篇文档保留不少于 30 个历史版本，并允许用户按时间戳预览与一键恢复至任一历史版本。恢复操作必须先生成当前版本的快照，再切换至目标版本。
+    \item \textbf{FR-COM-03（权限分级共享）}：文档所有者必须能够为协作者逐人指定“仅查看”“可批注”“可编辑”三类权限之一。被授予“仅查看”的协作者打开文档时，系统必须隐藏或置灰全部编辑类控件；权限变更必须在协作者下一次拉取文档时生效。
 \end{itemize}
 
 \subsubsection{Word 文字处理组件（FR-WRD）}
-\begin{itemize}[noitemsep]
-    \item \textbf{FR-WRD-01（样式排版与自动目录）}：系统必须支持自定义字体、段落行距及 1--9 级标题样式；当用户触发“生成/更新目录”指令时，系统必须自动提取所有已应用标题样式的文本及对应页码生成目录。
-    \item \textbf{FR-WRD-02（修订与批注管理）}：开启修订模式后，系统必须以不同颜色标注每位协作者的增删操作；文档作者必须能够对每条修订执行“接受”或“拒绝”操作，且支持针对选中文本添加或回复批注。
+\begin{itemize}[noitemsep, topsep=2pt, leftmargin=1.6em]
+    \item \textbf{FR-WRD-01（富文本编辑与多级样式）}：系统必须支持字符格式（字体、字号、颜色、上下标）与段落格式（对齐、缩进、行距、段前段后）设置；系统必须提供 1--9 级标题样式，并对应用了标题样式的段落维护大纲级别。当用户修改某级标题样式的定义时，系统必须批量更新全文使用该样式的段落。
+    \item \textbf{FR-WRD-02（自动目录生成与更新）}：当用户执行“插入目录”或“更新目录”指令时，系统必须扫描全文的大纲级别段落与题注，按级别生成目录条目，并在条目右侧显示对应页码；页码必须与当前分页结果一致。用户修改正文导致页码变化后，目录页码必须在执行更新后重新对齐。
+    \item \textbf{FR-WRD-03（修订模式与批注）}：开启修订模式后，系统必须记录每次插入、删除与格式变更的内容、作者与时间，并以彩色标记与批注框呈现；文档作者必须能够对单条修订执行“接受”或“拒绝”。用户对选中文本新建批注时，系统必须在该文本处保留锚点，并在批注窗格中按时间顺序显示批注及回复。
 \end{itemize}
 
 \subsubsection{Excel 电子表格组件（FR-XLS）}
-\begin{itemize}[noitemsep]
-    \item \textbf{FR-XLS-01（公式与函数计算）}：系统必须支持以 \texttt{=} 开头的算术公式及不少于 300 种内置函数（含 \texttt{SUM}、\texttt{AVERAGE}、\texttt{IF}、\texttt{VLOOKUP}）；当公式语法错误或出现除零异常时，单元格必须精确显示标准错误码（如 \texttt{\#DIV/0!}、\texttt{\#VALUE!}、\texttt{\#NAME?}）。
-    \item \textbf{FR-XLS-02（数据透视与图表生成）}：系统必须支持基于选定数据区域创建数据透视表，并支持将数据区域生成柱状图、折线图与饼图；当源数据单元格数值修改后，关联图表必须在 1 秒内自动同步刷新。
+\begin{itemize}[noitemsep, topsep=2pt, leftmargin=1.6em]
+    \item \textbf{FR-XLS-01（单元格录入与公式函数）}：系统必须支持文本、数值、日期、布尔与公式五类单元格内容，并在录入时按数据类型进行校验。系统必须支持以 \texttt{=} 开头的算术表达式及不少于 300 种内置函数（含 \texttt{SUM}、\texttt{AVERAGE}、\texttt{IF}、\texttt{VLOOKUP}）。当公式出现除零、无效引用或函数名错误时，单元格必须分别显示 \texttt{\#DIV/0!}、\texttt{\#REF!}、\texttt{\#NAME?} 标准错误码。
+    \item \textbf{FR-XLS-02（筛选排序与条件格式）}：系统必须支持按单列或多列关键字对数据区域执行升序、降序与自定义序列排序；必须支持按文本、数值区间、日期与颜色设置筛选条件与条件格式规则。当源数据被修改后，已设置的条件格式必须在下一次重绘时按新值重新判定。
+    \item \textbf{FR-XLS-03（数据透视与图表生成）}：系统必须支持基于选定数据区域创建数据透视表，允许用户把字段拖入行、列、值、筛选四个区域并选择汇总方式（求和、计数、平均、最大、最小）。系统必须支持把数据区域或透视结果生成柱状图、折线图与饼图；当源数据变更时，关联图表必须在 1 秒内完成刷新。
 \end{itemize}
 
 \subsubsection{PowerPoint 演示文稿组件与跨组件联动（FR-PPT）}
-\begin{itemize}[noitemsep]
-    \item \textbf{FR-PPT-01（母版设计与动画编排）}：系统必须支持编辑幻灯片母版以批量更新所有关联页面版式，并支持为页面内对象设置进入、强调、退出动画及触发顺序。
-    \item \textbf{FR-PPT-02（跨组件动态嵌入与放映）}：系统必须支持将 Excel 图表以“链接数据”模式嵌入 Word 或 PowerPoint 中；全屏放映时，系统必须支持双屏“演示者视图”，同步显示当前页、下一页预览及演讲者备注。
+\begin{itemize}[noitemsep, topsep=2pt, leftmargin=1.6em]
+    \item \textbf{FR-PPT-01（母版与统一版式设计）}：系统必须支持幻灯片母版与版式编辑，允许在母版中统一设置字体、配色、背景、页码与占位符位置。用户关闭母版视图后，系统必须把变更批量应用至所有关联页面；对已手动覆盖母版格式的页面，系统必须在其页面缩略图上给出“已脱离母版”标识。
+    \item \textbf{FR-PPT-02（切换与动画时序编排）}：系统必须支持为幻灯片设置切换效果与持续时间，为页面内对象设置进入、强调、退出三类动画；系统必须提供动画窗格，允许用户调整动画的触发方式（单击时／与上一动画同时／上一动画之后）与先后顺序，并提供从头预览与从当前页预览。
+    \item \textbf{FR-PPT-03（跨组件嵌入与演示者视图）}：系统必须支持把 Excel 图表以“链接数据”方式粘贴至 Word 或 PowerPoint，并在文档中保留源工作簿的引用路径。当源数据变更且用户执行刷新时，嵌入对象必须按最新数据重绘。系统检测到第二台显示器时，放映必须进入演示者视图：演讲者屏幕显示当前页、下一页预览、演讲者备注与计时，观众屏幕仅显示当前页。
 \end{itemize}
 
-\subsection{性能需求（定量化指标）}
-\begin{table}[htbp]
+\subsection{性能需求}
+性能需求按静态容量指标与动态时间特性两类给出，全部指标均为可测量、可重复验证的确定值，测量环境为 3.5.1 节所列的推荐配置。
+
+\begin{table}[H]
     \centering
     \caption{系统静态与动态性能量化指标表}
     \label{tab:perf}
-    \begin{tabular}{C{2.5cm} C{3.5cm} L{8cm}}
+    \zihao{5}
+    \begin{tabular}{C{2.4cm} C{3.2cm} L{8.2cm}}
         \toprule
         \textbf{指标类别} & \textbf{考核维度} & \textbf{定量化约束标准（可测试验证）} \\
         \midrule
-        \multirow{3}{*}{静态容量指标} & Excel 单表容量 & 单张工作表必须支持不少于 $1,048,576$ 行 $\times$ $16,384$ 列数据存储。 \\
-         & 协同并发用户数 & 单篇云端文档必须支持不少于 50 名用户同时在线编辑。 \\
-         & 单文件体积上限 & 本地模式下单文件打开上限必须不低于 500MB。 \\
+        \multirow{4}{*}{静态容量指标} & 工作表容量 & 单张工作表必须支持不少于 $1\,048\,576$ 行 $\times$ $16\,384$ 列的数据存储。 \\
+         & 协同并发数 & 单篇云端文档必须支持不少于 50 名用户同时在线编辑。 \\
+         & 单文件体积 & 系统必须能够打开体积不小于 500MB 的 \texttt{.docx}/\texttt{.xlsx}/\texttt{.pptx} 文件。 \\
+         & 修订记录容量 & 单篇文档必须支持不少于 5\,000 条修订与批注记录的存储与检索。 \\
         \midrule
-        \multirow{4}{*}{动态时间特性} & 文档加载时间 & 在推荐硬件配置下，打开 50MB 以内的 \texttt{.docx}/\texttt{.xlsx}/\texttt{.pptx} 文件耗时必须 $\le 3.0\text{s}$。 \\
-         & 表格重算响应 & 包含 10 万行 $\times$ 20 列数据的工作表执行聚合公式重算，响应时间必须 $\le 2.0\text{s}$。 \\
-         & 幻灯片翻页延迟 & 含高清图片的 50 页演示文稿全屏放映时，单页切换渲染延迟必须 $< 200\text{ms}$。 \\
-         & 云端协同同步延迟 & 多人在线编辑时，任一客户端输入字符至其他客户端屏幕显示的端到端延迟必须 $\le 500\text{ms}$。 \\
+        \multirow{5}{*}{动态时间特性} & 文档加载时间 & 打开 50MB 以内的文档，从双击到正文可编辑的耗时必须 $\le 3.0\,\text{s}$。 \\
+         & 表格重算响应 & 对 10 万行 $\times$ 20 列数据执行聚合公式重算，耗时必须 $\le 2.0\,\text{s}$。 \\
+         & 目录生成时间 & 10 万字文档执行一次完整目录更新，耗时必须 $\le 2.0\,\text{s}$。 \\
+         & 幻灯片渲染延迟 & 含高清图片的 50 页演示文稿全屏放映，单页切换渲染延迟必须 $< 200\,\text{ms}$。 \\
+         & 云端同步延迟 & 多人协同编辑时，字符从一端输入到另一端显示的端到端延迟必须 $\le 500\,\text{ms}$。 \\
         \bottomrule
     \end{tabular}
 \end{table}
 
 \subsection{数据需求}
-系统核心业务实体包含基础文档元数据、Word 修订记录、Excel 单元格对象及 PowerPoint 幻灯片对象。以基础文档与修订记录为例，其逻辑数据结构如表 \ref{tab:data_doc} 所示。
 
-\begin{table}[htbp]
+\subsubsection{核心实体数据结构}
+系统需持久化的核心实体包括用户、文档、修订记录、批注、单元格与幻灯片。以文档主表与修订、批注表为例，其逻辑结构分别如表 \ref{tab:data_doc} 与表 \ref{tab:data_rev} 所示；单元格与幻灯片实体的字段结构在分析类图（图 \ref{fig:class}）中给出。
+
+\begin{table}[H]
     \centering
-    \caption{核心实体（Document 与 Revision）数据结构表}
+    \caption{文档实体（Document）数据结构表}
     \label{tab:data_doc}
-    \begin{tabular}{C{1.5cm} C{3.5cm} C{2.5cm} C{1.5cm} L{5cm}}
+    \zihao{5}
+    \begin{tabular}{C{1.1cm} C{2.9cm} C{2.2cm} C{1.1cm} L{6.2cm}}
         \toprule
-        \textbf{编号} & \textbf{字段名} & \textbf{数据类型} & \textbf{必填} & \textbf{约束与业务说明} \\
+        \textbf{序号} & \textbf{字段名} & \textbf{数据类型} & \textbf{必填} & \textbf{约束与业务说明} \\
         \midrule
-        1 & \texttt{doc\_id} & String(36) & Y & 文档全局唯一标识符（UUID）。 \\
-        2 & \texttt{doc\_type} & Enum & Y & 枚举值：\texttt{DOCX} / \texttt{XLSX} / \texttt{PPTX}。 \\
-        3 & \texttt{owner\_id} & String(32) & Y & 文档创建者账号 ID，外键关联用户表。 \\
-        4 & \texttt{version\_num} & Integer & Y & 当前版本号，从 1 开始单调递增。 \\
-        5 & \texttt{rev\_id} & String(36) & Y & Word 修订记录唯一标识。 \\
-        6 & \texttt{rev\_action} & Enum & Y & 修订操作类型：\texttt{INSERT} 或 \texttt{DELETE}。 \\
-        7 & \texttt{rev\_status} & Enum & Y & 审核状态：\texttt{PENDING} / \texttt{ACCEPTED} / \texttt{REJECTED}。 \\
+        1 & \texttt{doc\_id} & String(36) & 是 & 文档全局唯一标识，采用 UUID，一经生成不得变更。 \\
+        2 & \texttt{title} & String(255) & 是 & 文档标题，允许重名，不得为空字符串。 \\
+        3 & \texttt{doc\_type} & Enum & 是 & 枚举值：\texttt{DOCX}、\texttt{XLSX}、\texttt{PPTX}，创建后不可修改。 \\
+        4 & \texttt{owner\_id} & String(32) & 是 & 所有者账号标识，外键关联用户表。 \\
+        5 & \texttt{version\_num} & Integer & 是 & 当前版本号，初始值为 1，每次生成版本快照后加 1。 \\
+        6 & \texttt{size\_bytes} & BigInt & 是 & 当前版本文件字节数，用于容量配额与加载耗时预估。 \\
+        7 & \texttt{created\_at} & DateTime & 是 & 创建时间，精确到秒，采用 UTC 存储、本地时区展示。 \\
+        8 & \texttt{updated\_at} & DateTime & 是 & 最后修改时间，任意字段变更时自动更新。 \\
         \bottomrule
     \end{tabular}
 \end{table}
 
+\begin{table}[H]
+    \centering
+    \caption{修订（Revision）与批注（Comment）实体数据结构表}
+    \label{tab:data_rev}
+    \zihao{5}
+    \begin{tabular}{C{1.7cm} C{2.7cm} C{2.0cm} C{1.1cm} L{5.9cm}}
+        \toprule
+        \textbf{所属实体} & \textbf{字段名} & \textbf{数据类型} & \textbf{必填} & \textbf{约束与业务说明} \\
+        \midrule
+        \multirow{4}{*}{Revision} & \texttt{rev\_id} & String(36) & 是 & 修订记录唯一标识。 \\
+         & \texttt{rev\_action} & Enum & 是 & 操作类型：\texttt{INSERT} 或 \texttt{DELETE}。 \\
+         & \texttt{rev\_status} & Enum & 是 & 处理状态：\texttt{PENDING}、\texttt{ACCEPTED}、\texttt{REJECTED}。 \\
+         & \texttt{rev\_range} & String(64) & 是 & 修订位置区间，记录起止字符偏移与所在段落号。 \\
+        \midrule
+        \multirow{4}{*}{Comment} & \texttt{comment\_id} & String(36) & 是 & 批注唯一标识。 \\
+         & \texttt{author\_id} & String(32) & 是 & 批注作者，外键关联用户表。 \\
+         & \texttt{content} & Text & 是 & 批注正文，去除首尾空白后长度必须大于 0 且不超过 2\,000 字符。 \\
+         & \texttt{status} & Enum & 是 & 批注状态：\texttt{OPEN} 或 \texttt{RESOLVED}。 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{系统分析类图}
+按面向对象分析方法，从上述数据结构中抽象出 6 个分析类（实体类），其属性与关联关系如图 \ref{fig:class} 所示。用户与文档之间为一对多拥有关系；文档与修订、批注、单元格、幻灯片之间均为一对多组成关系；删除文档时其下所有从属对象级联删除。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  cls/.style={draw=deepblue,fill=white,inner sep=4pt,font=\scriptsize,align=left},
+  rel/.style={draw=linegray,line width=0.5pt}
+]
+% 上排
+\node[cls] (user) at (-5.3,3.2) {\begin{tabular}{@{}l@{}}
+  \textbf{User}\\\hline
+  \texttt{user\_id}: String(32)\\
+  \texttt{name}: String(64)\\
+  \texttt{dept}: String(64)\\
+  \texttt{role}: Enum\end{tabular}};
+\node[cls] (doc) at (0,3.2) {\begin{tabular}{@{}l@{}}
+  \textbf{Document}\\\hline
+  \texttt{doc\_id}: String(36)\\
+  \texttt{title}: String(255)\\
+  \texttt{doc\_type}: Enum\\
+  \texttt{owner\_id}: String(32)\\
+  \texttt{version\_num}: Integer\end{tabular}};
+\node[cls] (rev) at (5.3,3.2) {\begin{tabular}{@{}l@{}}
+  \textbf{Revision}\\\hline
+  \texttt{rev\_id}: String(36)\\
+  \texttt{doc\_id}: String(36)\\
+  \texttt{rev\_action}: Enum\\
+  \texttt{rev\_status}: Enum\end{tabular}};
+% 下排
+\node[cls] (cell) at (-5.3,-1.9) {\begin{tabular}{@{}l@{}}
+  \textbf{Cell}\\\hline
+  \texttt{cell\_id}: String(36)\\
+  \texttt{sheet\_id}: String(36)\\
+  \texttt{row\_no}: Integer\\
+  \texttt{col\_no}: Integer\\
+  \texttt{formula}: String(1024)\end{tabular}};
+\node[cls] (slide) at (0,-1.9) {\begin{tabular}{@{}l@{}}
+  \textbf{Slide}\\\hline
+  \texttt{slide\_id}: String(36)\\
+  \texttt{doc\_id}: String(36)\\
+  \texttt{seq\_no}: Integer\\
+  \texttt{layout\_id}: String(36)\end{tabular}};
+\node[cls] (com) at (5.3,-1.9) {\begin{tabular}{@{}l@{}}
+  \textbf{Comment}\\\hline
+  \texttt{comment\_id}: String(36)\\
+  \texttt{doc\_id}: String(36)\\
+  \texttt{content}: Text\\
+  \texttt{status}: Enum\end{tabular}};
+
+% 关联
+\draw[rel] (user.east) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{拥有} node[pos=0.12,below,font=\scriptsize]{1} node[pos=0.88,below,font=\scriptsize]{0..*} (doc.west);
+\draw[rel] (doc.east) -- node[above,font=\scriptsize,fill=white,inner sep=1pt]{包含} node[pos=0.12,below,font=\scriptsize]{1} node[pos=0.88,below,font=\scriptsize]{0..*} (rev.west);
+\draw[rel] (doc.south) -- node[right,font=\scriptsize,pos=0.55,fill=white,inner sep=1pt]{包含 0..*} (slide.north);
+\draw[rel] (doc.south west) -- node[above,font=\scriptsize,pos=0.5,fill=white,inner sep=1pt]{包含 0..*} (cell.north east);
+\draw[rel] (doc.south east) -- node[above,font=\scriptsize,pos=0.5,fill=white,inner sep=1pt]{包含 0..*} (com.north west);
+\end{tikzpicture}
+\caption{系统分析类图}
+\label{fig:class}
+\end{figure}
+
 \subsection{接口需求}
-\begin{itemize}[noitemsep]
-    \item \textbf{用户接口}：顶部采用 Ribbon 功能区选项卡布局（文件、开始、插入、审阅、视图等），支持 100\%--400\% 页面无级缩放及快捷键操作（如 \texttt{Ctrl+S} 保存、\texttt{Ctrl+Z} 撤销）。
-    \item \textbf{软件与数据接口}：提供标准 OOXML 文件解析引擎接口、系统剪贴板富文本/图表数据交换接口，以及基于 HTTPS（TLS 1.3）与 WebSocket 协议的云端文档实时同步 RESTful API。
-    \item \textbf{硬件接口}：支持标准键盘、鼠标、触控屏手写输入，以及通过 HDMI/DisplayPort 接口输出双屏扩展信号（用于演示者视图）。
+
+\subsubsection{用户接口}
+系统客户端采用 Ribbon 功能区布局：顶部为标题栏与选项卡（文件、开始、插入、设计、审阅、视图），其下为当前选项卡对应的功能分组，左侧为导航窗格，中部为编辑区，右侧为属性或批注窗格。系统必须支持 100\%--400\% 无级缩放，并为保存（\texttt{Ctrl+S}）、撤销（\texttt{Ctrl+Z}）、查找（\texttt{Ctrl+F}）等高频操作提供固定快捷键。
+
+图 \ref{fig:ui} 给出主编辑界面与演示者视图的低保真原型示意。原型只约定区域划分与信息层级，不约定具体控件样式、图标与配色。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\tiny]
+% ---------- 左：主编辑界面 ----------
+\draw[linegray,fill=white] (0,0) rectangle (7.1,4.6);
+\draw[linegray,fill=black!6] (0,4.2) rectangle (7.1,4.6);
+\node[anchor=west] at (0.15,4.4) {文档 1.docx — Office 套件};
+\node[anchor=east] at (6.95,4.4) {—  □  ×};
+\draw[linegray,fill=black!3] (0,3.88) rectangle (7.1,4.2);
+\foreach \i/\t in {0.1/文件,0.9/开始,1.7/插入,2.5/设计,3.3/审阅,4.1/视图} {
+  \node[anchor=west] at (\i,4.04) {\t};
+}
+\draw[linegray,fill=paleblue!60] (0,3.05) rectangle (7.1,3.88);
+\foreach \x/\t in {0.1/剪贴板,1.9/字体,3.7/段落,5.4/样式} {
+  \draw[linegray,fill=white] (\x,3.15) rectangle ++(1.65,0.6);
+  \node at (\x+0.82,3.45) {\t};
+}
+\draw[linegray,fill=white] (0.1,0.1) rectangle (5.3,2.95);
+\node[anchor=north west] at (0.25,2.8) {正文编辑区（页面视图）};
+\foreach \y in {2.45,2.15,1.85,1.55,1.25,0.95,0.65} {
+  \draw[black!18] (0.3,\y) -- (4.9,\y);
+}
+\draw[linegray,fill=black!3] (5.45,0.1) rectangle (7.0,2.95);
+\node[anchor=north] at (6.22,2.85) {属性 / 批注窗格};
+\foreach \y in {2.4,2.0,1.6,1.2,0.8} {
+  \draw[black!18] (5.6,\y) -- (6.85,\y);
+}
+\node at (3.55,-0.3) {（a）主编辑界面（Ribbon 功能区）};
+
+% ---------- 右：演示者视图 ----------
+\begin{scope}[shift={(7.9,0)}]
+\draw[linegray,fill=white] (0,0) rectangle (7.1,4.6);
+\draw[linegray,fill=black!6] (0,4.2) rectangle (7.1,4.6);
+\node[anchor=west] at (0.15,4.4) {演示者视图 — 第 12 / 50 页};
+\draw[linegray,fill=paleblue!50] (0.15,1.55) rectangle (4.2,4.1);
+\node at (2.18,2.85) {当前页（观众屏同步显示）};
+\draw[linegray,fill=white] (4.4,2.75) rectangle (6.95,4.1);
+\node at (5.68,3.42) {下一页预览};
+\draw[linegray,fill=white] (4.4,1.55) rectangle (6.95,2.6);
+\node at (5.68,2.08) {演讲者备注};
+\draw[linegray,fill=black!4] (0.15,0.2) rectangle (6.95,1.35);
+\node[anchor=west] at (0.35,0.95) {计时 00:12:36};
+\draw[linegray,fill=white] (0.35,0.35) rectangle (1.55,0.8);
+\node at (0.95,0.575) {上一页};
+\draw[linegray,fill=white] (1.75,0.35) rectangle (2.95,0.8);
+\node at (2.35,0.575) {下一页};
+\draw[linegray,fill=white] (3.15,0.35) rectangle (4.35,0.8);
+\node at (3.75,0.575) {结束放映};
+\node at (3.55,-0.3) {（b）演示者视图（双屏放映）};
+\end{scope}
+\end{tikzpicture}
+\caption{用户界面低保真原型示意}
+\label{fig:ui}
+\end{figure}
+
+\subsubsection{软件与数据接口}
+系统对外提供的软件与数据接口如表 \ref{tab:api} 所示。接口必须遵循表中约定的协议与数据格式，任一接口不可用时系统必须在界面给出明确提示，不得静默失败。
+
+\begin{table}[H]
+    \centering
+    \caption{软件与数据接口清单}
+    \label{tab:api}
+    \zihao{5}
+    \begin{tabular}{C{2.6cm} C{2.4cm} C{2.2cm} L{6.4cm}}
+        \toprule
+        \textbf{接口名称} & \textbf{协议/格式} & \textbf{方向} & \textbf{功能与约束说明} \\
+        \midrule
+        OOXML 文档解析 & ECMA-376 / ZIP+XML & 双向 & 读写 \texttt{.docx}、\texttt{.xlsx}、\texttt{.pptx}，必须兼容 2007 及以后版本；解析失败时返回错误码并保留原文件。 \\
+        PDF 导出 & PDF 1.7 & 输出 & 按当前分页与字体嵌入规则导出；不得出现文字缺字、图片错位。 \\
+        剪贴板交换 & OLE / OOXML 图元 & 双向 & 支持富文本、表格、图表对象的复制粘贴；跨组件粘贴时保留链接信息。 \\
+        云端同步服务 & HTTPS + WebSocket & 双向 & 文档增量上行、变更广播下行；断线后必须支持自动重连与增量补传。 \\
+        版本快照服务 & RESTful / JSON & 双向 & 创建、列出、下载与恢复版本快照；恢复前必须自动创建当前版本快照。 \\
+        权限校验服务 & RESTful / JSON & 双向 & 校验用户对目标文档的访问级别，返回“仅查看／可批注／可编辑”。 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{硬件与通信接口}
+\begin{itemize}[noitemsep, topsep=2pt]
+    \item \textbf{输入接口}：标准 USB 或蓝牙键盘、鼠标；支持触控屏与手写笔的压感输入（不少于 1\,024 级压感时按原值渲染）。
+    \item \textbf{显示接口}：通过 HDMI 1.4 及以上或 DisplayPort 1.2 及以上输出扩展桌面，用于演示者视图；扩展屏分辨率必须不低于 $1280\times720$。
+    \item \textbf{通信接口}：客户端与服务端之间采用 HTTPS（TLS 1.3）承载请求，WebSocket 承载协同变更推送；默认端口 443，不得使用明文 HTTP 传输文档内容。
 \end{itemize}
 
 \subsection{环境需求}
-\begin{itemize}[noitemsep]
-    \item \textbf{客户端最低运行环境}：64 位双核处理器（2.0GHz 及以上）、4GB 内存、10GB 可用磁盘空间；操作系统支持 Windows 10/11 或 macOS 12 及以上版本；网络带宽不低于 10Mbps。
-    \item \textbf{服务端运行环境}：Linux 64 位服务器操作系统，8 核 CPU、32GB 内存，关系型数据库 MySQL 8.0 及分布式对象存储服务。
+
+\subsubsection{运行环境}
+\begin{table}[H]
+    \centering
+    \caption{运行环境配置要求}
+    \label{tab:env}
+    \zihao{5}
+    \begin{tabular}{C{2.3cm} C{5.6cm} C{6.2cm}}
+        \toprule
+        \textbf{部署位置} & \textbf{最低配置} & \textbf{推荐配置} \\
+        \midrule
+        客户端操作系统 & Windows 10 64 位 / macOS 12 / 主流国产 Linux 桌面版 & Windows 11 64 位 / macOS 14 \\
+        客户端硬件 & 双核 2.0GHz、4GB 内存、10GB 可用磁盘、$1280\times768$ 显示 & 四核 2.8GHz、16GB 内存、SSD 40GB 可用、$1920\times1080$ 及以上 \\
+        网络 & 下行 10Mbps，可访问云端服务域名 & 下行 50Mbps，网络往返时延 $\le 50\,\text{ms}$ \\
+        服务端 & Linux 64 位、8 核 CPU、32GB 内存、MySQL 8.0 & 集群部署、16 核 CPU、64GB 内存、MySQL 8.0 主从 + Redis 7 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{开发环境}
+\begin{itemize}[noitemsep, topsep=2pt]
+    \item \textbf{客户端}：C++17 与 Qt 6.5 构建桌面界面，CMake 管理工程，Git 进行版本控制。
+    \item \textbf{服务端}：Java 17 与 Spring Boot 3.2 实现接口服务，MySQL 8.0 存储业务数据，Redis 7 缓存在线会话与协同中间态，MinIO 存储文档对象。
+    \item \textbf{文档处理}：基于 OOXML 标准自行实现读写模块，PDF 导出采用 PDF 1.7 兼容库。
+    \item \textbf{测试工具}：JUnit 5 执行服务端单元测试，Selenium 4 执行 Web 端界面回归，JMeter 执行并发与响应时间测试。
 \end{itemize}
 
-% ----------------------------------------------------
+% ==================== 第 4 章 用例模型 ====================
 \section{用例模型}
 
 \subsection{系统总体用例图}
-系统共识别出 4 类主要参与者与 7 个核心用例，覆盖三大办公组件及跨组件协同场景，总体用例模型如图 \ref{fig:usecase} 所示。
+系统共识别 4 类参与者与 7 个核心用例。参与者与用例的对应关系为：普通办公用户对应文档管理、文字编辑与审阅；专业审阅者对应修订批注；数据分析员对应公式计算与数据透视；演示汇报人对应母版动画与跨组件放映。所有核心用例均包含公共用例“身份权限验证”，图 \ref{fig:usecase} 中仅示出 UC007 对该公共用例的包含关系，其余包含关系为避免连线交叉未逐一绘制。
 
-\begin{figure}[htbp]
-    \centering
-    % \includegraphics[width=0.9\textwidth]{fig_usecase.pdf}
-    \fbox{\parbox[c][5.5cm][c]{0.85\textwidth}{\centering 【此处插入图 2：Office 综合办公软件套件总体用例图】\\（需体现 UC001--UC007 及 $\ll\text{include}\gg$、$\ll\text{extend}\gg$ 关系）}}
-    \caption{Office 综合办公软件套件总体用例图}
-    \label{fig:usecase}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  uc/.style={draw=deepblue,preaction={fill=white},fill=paleblue!70,ellipse,text width=2.5cm,minimum height=0.96cm,align=center,font={\tiny\setstretch{1.0}},inner sep=0.5pt},
+  ext/.style={draw=accent,preaction={fill=white},fill=accent!6,ellipse,text width=2.1cm,minimum height=0.8cm,align=center,font={\tiny\setstretch{1.0}},inner sep=0.5pt},
+  asso/.style={draw=linegray,line width=0.5pt},
+  dep/.style={draw=accent,dashed,line width=0.5pt,-{Stealth[length=1.6mm]}}
+]
+% 系统边界
+\draw[draw=midblue,line width=0.7pt,fill=white] (-4.3,-3.2) rectangle (4.6,5.25);
+\node[font=\footnotesize\bfseries,text=deepblue] at (0,5.5) {Office 综合办公软件套件（系统边界）};
+
+% 核心用例
+\node[uc] (u1) at (-1.4,4.45) {UC001\\多格式文档管理与云同步};
+\node[uc] (u2) at (-1.4,3.30) {UC002\\Word 编辑与目录生成};
+\node[uc] (u3) at (-1.4,2.15) {UC003\\Word 审阅与修订批注};
+\node[uc] (u4) at (-1.4,1.00) {UC004\\Excel 公式计算};
+\node[uc] (u5) at (-1.4,-0.15) {UC005\\Excel 透视与图表};
+\node[uc] (u6) at (-1.4,-1.30) {UC006\\PPT 母版与动画};
+\node[uc] (u7) at (-1.4,-2.45) {UC007\\跨组件嵌入与放映};
+
+% 扩展与包含用例（先画右侧参与者连线，再覆盖椭圆，避免连线压住用例）
+\draw[asso] (5.82,0.70) -- (-0.15,-1.30);
+\draw[asso] (5.82,0.70) -- (-0.15,-2.45);
+\node[ext] (x1) at (3.0,3.30) {拼写与语法检查};
+\node[ext] (x2) at (3.0,1.00) {公式错误提示};
+\node[ext] (x3) at (3.0,-2.45) {身份权限验证};
+
+\draw[dep] (x1.west) -- node[above,font=\tiny,text=accent,fill=white,inner sep=1pt]{$\ll$extend$\gg$} (u2.east);
+\draw[dep] (x2.west) -- node[above,font=\tiny,text=accent,fill=white,inner sep=1pt]{$\ll$extend$\gg$} (u4.east);
+\draw[dep] (u7.east) -- node[below,font=\tiny,text=accent,sloped,fill=white,inner sep=1pt]{$\ll$include$\gg$} (x3.west);
+
+% 参与者
+\coordinate (A1) at (-6.0,4.9);
+\coordinate (A2) at (-6.0,3.0);
+\coordinate (A3) at (-6.0,1.1);
+\coordinate (A4) at (6.0,-0.2);
+\newcommand{\stick}[1]{%
+  \begin{scope}[shift={(#1)}]
+    \draw[line width=0.7pt] (0,0.30) circle (0.09);
+    \draw[line width=0.7pt] (0,0.21) -- (0,0.02);
+    \draw[line width=0.7pt] (-0.17,0.13) -- (0.17,0.13);
+    \draw[line width=0.7pt] (0,0.02) -- (-0.13,-0.21);
+    \draw[line width=0.7pt] (0,0.02) -- (0.13,-0.21);
+  \end{scope}}
+\stick{-6.0,4.9}\node[font=\scriptsize,align=center,text width=1.9cm] at (-6.0,4.25) {普通办公用户};
+\stick{-6.0,3.0}\node[font=\scriptsize,align=center,text width=1.9cm] at (-6.0,2.35) {专业审阅者};
+\stick{-6.0,1.1}\node[font=\scriptsize,align=center,text width=1.9cm] at (-6.0,0.45) {数据分析员};
+\stick{6.0,0.6}\node[font=\scriptsize,align=center,text width=1.9cm] at (6.0,-0.05) {演示汇报人};
+
+\draw[asso] ($(A1)+(0.18,0.10)$) -- (u1.west);
+\draw[asso] ($(A1)+(0.18,0.10)$) -- (u2.west);
+\draw[asso] ($(A1)+(0.18,0.10)$) -- (u3.west);
+\draw[asso] ($(A2)+(0.18,0.10)$) -- (u3.west);
+\draw[asso] ($(A3)+(0.18,0.10)$) -- (u4.west);
+\draw[asso] ($(A3)+(0.18,0.10)$) -- (u5.west);
+\end{tikzpicture}
+\caption{Office 综合办公软件套件总体用例图}
+\label{fig:usecase}
 \end{figure}
 
-\subsection{核心用例规约（共 7 个核心用例）}
-（以下提供标准化跨页用例规约表模板，示例展示 \textbf{UC003（Word）} 与 \textbf{UC004（Excel）}，其余 5 个用例请按相同表格结构复制填写即可。）
+\clearpage
+\subsection{核心用例规约}
+本节给出 7 个核心用例的完整规约。每个规约均包含编号、参与者、前置与后置条件、基本路径、备选路径、异常路径与非功能要求，用例编号与第 3 章功能需求、第 5 章验收准则保持一一对应。
 
-% ---------- 用例规约 1：UC003 ----------
-\begin{longtable}{|L{3.2cm}|L{11.2cm}|}
-    \caption{用例规约表 —— UC003：Word 文档审阅与修订批注} \label{tab:uc003} \\
+% ---------- UC001 ----------
+\begin{longtable}{|L{2.9cm}|L{11.0cm}|}
+    \caption{用例规约 —— UC001：多格式文档管理与云端同步} \label{tab:uc001} \\
     \hline
-    \textbf{用例编号} & UC003 \qquad \textbf{所属组件：} Word 文字处理组件 \qquad \textbf{优先级：} 高 \\ \hline
-    \textbf{用例名称} & 文档审阅与修订批注 \\ \hline
-    \textbf{参与者} & 审阅者、文档作者 \\ \hline
-    \textbf{用例描述} & 审阅者在修订模式下修改文档并添加批注，文档作者逐条审核并接受或拒绝修订。 \\ \hline
-    \textbf{前置条件} & 1. 用户已成功登录系统（包含用例：身份权限验证）；2. 用户拥有该 \texttt{.docx} 文档的“可批注”或“可编辑”权限。 \\ \hline
-    \textbf{后置条件} & 文档正文更新为审核后的最终状态，已处理的修订标记被清除，批注状态更新为“已解决”。 \\ \hline
-    \textbf{基本路径} & 
-    1. 审阅者打开目标文档，点击“审阅”选项卡中的“修订”按钮开启修订模式；\newline
-    2. 审阅者对正文执行插入或删除操作，系统以带下划线或删除线的彩色标记实时记录修改内容与时间戳；\newline
-    3. 审阅者选中特定段落并点击“新建批注”，输入审阅意见并提交；\newline
-    4. 文档作者打开文档，定位至修订标记处，点击“接受”或“拒绝”按钮，系统据此保留或回退对应文本变更。 \\ \hline
-    \textbf{备选路径} & 
-    2a. 审阅者可切换“所有标记”、“简单标记”或“无标记”视图预览最终排版效果；\newline
-    4a. 文档作者可选择“接受所有修订”一次性完成全文定稿。 \\ \hline
-    \textbf{异常路径} & 
-    E1. 若当前用户仅为“仅查看”权限，系统将“修订”与“新建批注”按钮置灰，并提示：“当前为只读模式，无权执行审阅操作”；\newline
-    E2. 若审阅者提交空白批注，系统不创建批注卡片并提示：“批注内容不能为空”。 \\ \hline
-    \textbf{非功能要求} & 单篇文档包含 500 条以内修订与批注时，切换修订显示视图的响应时间必须 $\le 1.0\text{s}$。 \\ \hline
+    \ucline{用例编号} & UC001 \qquad \textbf{所属模块：} 公共基础与云端协同 \qquad \textbf{优先级：} 高 \\ \hline
+    \ucline{用例名称} & 多格式文档管理与云端同步 \\ \hline
+    \ucline{参与者} & 普通办公用户、数据分析员 \\ \hline
+    \ucline{用例描述} & 用户新建或打开文档并进行编辑，系统按周期执行增量保存，用户可查看历史版本并恢复。 \\ \hline
+    \ucline{前置条件} & 1. 用户已成功登录（包含用例：身份权限验证）；2. 本地磁盘或云端存储可用，且剩余空间满足文件体积要求。 \\ \hline
+    \ucline{后置条件} & 文档内容与元数据完成持久化，\texttt{version\_num} 递增，版本历史新增一条快照记录。 \\ \hline
+    \ucline{基本路径} &
+    1. 用户选择“新建”并指定文档类型，或从最近列表打开已有文档；\newline
+    2. 系统按 OOXML 规范解析文件并渲染正文，校验文件完整性；\newline
+    3. 用户在编辑区修改内容，系统在状态栏显示“未保存”标识；\newline
+    4. 系统每 60 秒自动执行一次增量保存，状态栏切换为“已保存至云端”；\newline
+    5. 用户关闭文档，系统生成版本快照并写入版本号。 \\ \hline
+    \ucline{备选路径} &
+    1a. 用户从模板库选择内置模板新建文档；\newline
+    4a. 用户按 \texttt{Ctrl+S} 立即触发保存，不等待自动保存周期。 \\ \hline
+    \ucline{异常路径} &
+    E1. 文件格式不受支持或已损坏：系统终止打开并提示“文件格式不受支持或已损坏，无法打开”，原文件保持不变；\newline
+    E2. 网络中断：系统把变更写入本地缓存并提示“当前离线，修改将在恢复连接后同步”，恢复连接后自动补传；\newline
+    E3. 云端与本地版本冲突：系统同时展示两个版本的时间戳与差异摘要，由用户选择保留其一。 \\ \hline
+    \ucline{非功能要求} & 50MB 文档打开耗时 $\le 3.0\,\text{s}$；协同编辑同步延迟 $\le 500\,\text{ms}$；单篇文档至少保留 30 个历史版本。 \\ \hline
 \end{longtable}
 
-% ---------- 用例规约 2：UC004 ----------
-\begin{longtable}{|L{3.2cm}|L{11.2cm}|}
-    \caption{用例规约表 —— UC004：Excel 公式计算与函数分析} \label{tab:uc004} \\
+% ---------- UC002 ----------
+\clearpage
+\begin{longtable}{|L{2.9cm}|L{11.0cm}|}
+    \caption{用例规约 —— UC002：Word 编辑与自动化目录生成} \label{tab:uc002} \\
     \hline
-    \textbf{用例编号} & UC004 \qquad \textbf{所属组件：} Excel 电子表格组件 \qquad \textbf{优先级：} 高 \\ \hline
-    \textbf{用例名称} & 公式计算与函数分析 \\ \hline
-    \textbf{参与者} & 数据分析员 \\ \hline
-    \textbf{用例描述} & 数据分析员在工作表单元格中输入计算公式或内置函数，系统自动完成依赖图计算并返回结果。 \\ \hline
-    \textbf{前置条件} & 工作簿已处于打开状态，且目标单元格未被工作表密码保护锁定。 \\ \hline
-    \textbf{后置条件} & 目标单元格保存公式表达式并显示计算结果，所有引用该单元格的下游公式同步完成重算。 \\ \hline
-    \textbf{基本路径} & 
-    1. 数据分析员选中目标单元格，输入等号 \texttt{=} 及函数名称（如 \texttt{=SUM(B2:B100)}）；\newline
-    2. 系统实时弹出函数参数语法提示框并高亮显示引用的单元格区域；\newline
-    3. 数据分析员按下回车键确认输入；\newline
-    4. 系统构建单元格依赖拓扑图并计算结果，在目标单元格中显示数值。 \\ \hline
-    \textbf{备选路径} & 
-    1a. 用户通过功能区“插入函数（$f_x$）”向导对话框搜索函数并填写参数；\newline
-    3a. 用户拖动单元格右下角填充柄，系统自动按相对/绝对引用规则批量填充公式。 \\ \hline
-    \textbf{异常路径} & 
-    E1. 若公式存在循环引用（如 A1 引用 B1 且 B1 引用 A1），系统必须弹出警告框：“检测到循环引用，无法正常计算公式”；\newline
-    E2. 若除数为 0 或引用无效区域，单元格必须分别显示 \texttt{\#DIV/0!} 或 \texttt{\#REF!}（扩展用例：公式错误提示）。 \\ \hline
-    \textbf{非功能要求} & 10 万行数据执行常规聚合函数重算耗时必须 $\le 2.0\text{s}$。 \\ \hline
+    \ucline{用例编号} & UC002 \qquad \textbf{所属模块：} Word 文字处理 \qquad \textbf{优先级：} 高 \\ \hline
+    \ucline{用例名称} & Word 编辑与自动化目录生成 \\ \hline
+    \ucline{参与者} & 普通办公用户 \\ \hline
+    \ucline{用例描述} & 用户录入并排版长文档，系统依据标题样式与题注生成目录，并在页码变化后支持更新。 \\ \hline
+    \ucline{前置条件} & 文档为 \texttt{.docx} 类型且当前用户具备“可编辑”权限；文档已包含至少一个应用标题样式的段落。 \\ \hline
+    \ucline{后置条件} & 目录条目与正文标题层级、页码一致；文档大纲结构树同步刷新。 \\ \hline
+    \ucline{基本路径} &
+    1. 用户录入正文，选中段落并应用 1--9 级标题样式；\newline
+    2. 系统在大纲窗格中同步显示层级结构；\newline
+    3. 用户定位至目录插入位置，执行“插入目录”；\newline
+    4. 系统扫描全部标题级别段落与题注，按级别生成目录条目并回填页码；\newline
+    5. 正文调整导致分页变化后，用户执行“更新目录”，系统重新计算页码并刷新条目。 \\ \hline
+    \ucline{备选路径} &
+    3a. 用户通过“引用→目录→自定义目录”设置显示级别与是否显示页码；\newline
+    5a. 用户选择“仅更新页码”，系统保留原有条目文本，只重算页码。 \\ \hline
+    \ucline{异常路径} &
+    E1. 文档中不存在任何标题样式段落：系统提示“未检测到标题样式，无法生成目录”，不插入空目录；\newline
+    E2. 目录域被文档保护锁定：系统提示用户先解除保护，更新动作不执行；\newline
+    E3. 目录跨越分节符导致页码异常：系统在状态栏提示“分节符影响页码连续性”，并高亮相关分节。 \\ \hline
+    \ucline{非功能要求} & 10 万字文档执行一次完整目录更新耗时 $\le 2.0\,\text{s}$；目录页码与正文实际页码一致率必须为 100\%。 \\ \hline
 \end{longtable}
 
-% 【提示：请在此处继续复制 longtable 块，补充 UC001（多格式文件管理与云端同步）、UC002（Word样式排版与目录）、UC005（Excel透视表与图表）、UC006（PPT母版与动画）、UC007（跨组件图表嵌入与演示者视图放映），凑齐 7 个核心用例】
+% ---------- UC003 ----------
+\clearpage
+\begin{longtable}{|L{2.9cm}|L{11.0cm}|}
+    \caption{用例规约 —— UC003：Word 文档审阅与修订批注} \label{tab:uc003} \\
+    \hline
+    \ucline{用例编号} & UC003 \qquad \textbf{所属模块：} Word 文字处理 \qquad \textbf{优先级：} 高 \\ \hline
+    \ucline{用例名称} & 文档审阅与修订批注 \\ \hline
+    \ucline{参与者} & 专业审阅者、普通办公用户（文档作者） \\ \hline
+    \ucline{用例描述} & 审阅者在修订模式下修改文档并添加批注；文档作者逐条审核，接受或拒绝修订。 \\ \hline
+    \ucline{前置条件} & 1. 用户已成功登录（包含用例：身份权限验证）；2. 用户对目标文档拥有“可批注”或“可编辑”权限。 \\ \hline
+    \ucline{后置条件} & 正文更新为审核后的状态，已处理修订的标记被清除，批注状态更新为“已解决”。 \\ \hline
+    \ucline{基本路径} &
+    1. 审阅者打开文档，点击“审阅”选项卡中的“修订”按钮开启修订模式；\newline
+    2. 审阅者对正文执行插入、删除或格式修改，系统以彩色标记实时记录内容、作者与时间戳；\newline
+    3. 审阅者选中特定段落，点击“新建批注”并提交意见；\newline
+    4. 文档作者打开文档，定位修订标记，逐条点击“接受”或“拒绝”；\newline
+    5. 系统按处理结果保留或回退对应文本，并清除已处理标记。 \\ \hline
+    \ucline{备选路径} &
+    2a. 审阅者切换“所有标记／简单标记／无标记”视图预览最终排版；\newline
+    4a. 文档作者选择“接受所有修订”一次性完成全文定稿。 \\ \hline
+    \ucline{异常路径} &
+    E1. 当前用户仅有“仅查看”权限：系统置灰“修订”与“新建批注”按钮并提示“当前为只读模式，无权执行审阅操作”；\newline
+    E2. 提交空白批注：系统不创建批注卡片并提示“批注内容不能为空”；\newline
+    E3. 两位审阅者同时修改同一段落：系统保留两份修订记录并标注冲突，由作者逐一裁决。 \\ \hline
+    \ucline{非功能要求} & 单篇文档含 500 条以内修订时，切换修订视图响应时间 $\le 1.0\,\text{s}$；修订记录上限不少于 5\,000 条。 \\ \hline
+\end{longtable}
+
+% ---------- UC004 ----------
+\clearpage
+\begin{longtable}{|L{2.9cm}|L{11.0cm}|}
+    \caption{用例规约 —— UC004：Excel 公式计算与函数依赖分析} \label{tab:uc004} \\
+    \hline
+    \ucline{用例编号} & UC004 \qquad \textbf{所属模块：} Excel 电子表格 \qquad \textbf{优先级：} 高 \\ \hline
+    \ucline{用例名称} & 公式计算与函数依赖分析 \\ \hline
+    \ucline{参与者} & 数据分析员 \\ \hline
+    \ucline{用例描述} & 数据分析员在单元格中输入公式或内置函数，系统解析依赖关系并完成计算与重算。 \\ \hline
+    \ucline{前置条件} & 工作簿已打开，目标单元格未被工作表保护锁定，且公式引用的区域存在。 \\ \hline
+    \ucline{后置条件} & 目标单元格保存公式表达式并显示计算结果；所有引用该单元格的下游公式完成重算。 \\ \hline
+    \ucline{基本路径} &
+    1. 数据分析员选中目标单元格，输入等号 \texttt{=} 与函数名（如 \texttt{=SUM(B2:B100)}）；\newline
+    2. 系统弹出函数参数提示并高亮被引用的区域；\newline
+    3. 数据分析员按回车确认；\newline
+    4. 系统构建单元格依赖拓扑并按序求值，在单元格内显示结果；\newline
+    5. 用户修改被引用单元格的值，系统按依赖关系触发下游公式重算。 \\ \hline
+    \ucline{备选路径} &
+    1a. 用户通过“插入函数（$f_x$）”向导搜索函数并逐项填写参数；\newline
+    3a. 用户拖动填充柄，系统按相对／绝对引用规则批量填充公式。 \\ \hline
+    \ucline{异常路径} &
+    E1. 出现循环引用（如 A1 引用 B1 且 B1 引用 A1）：系统弹出警告“检测到循环引用，无法正常计算公式”并标出环路；\newline
+    E2. 除数为 0 或引用区域失效：单元格分别显示 \texttt{\#DIV/0!} 或 \texttt{\#REF!}（扩展用例：公式错误提示）；\newline
+    E3. 函数名拼写错误：单元格显示 \texttt{\#NAME?}，并在提示中给出最接近的合法函数名建议。 \\ \hline
+    \ucline{非功能要求} & 10 万行 $\times$ 20 列数据执行聚合重算耗时 $\le 2.0\,\text{s}$；内置函数不少于 300 种。 \\ \hline
+\end{longtable}
+
+% ---------- UC005 ----------
+\clearpage
+\begin{longtable}{|L{2.9cm}|L{11.0cm}|}
+    \caption{用例规约 —— UC005：Excel 数据透视与可视化图表生成} \label{tab:uc005} \\
+    \hline
+    \ucline{用例编号} & UC005 \qquad \textbf{所属模块：} Excel 电子表格 \qquad \textbf{优先级：} 高 \\ \hline
+    \ucline{用例名称} & 数据透视与可视化图表生成 \\ \hline
+    \ucline{参与者} & 数据分析员 \\ \hline
+    \ucline{用例描述} & 数据分析员对结构化区域创建数据透视表与图表，源数据变更后图表自动刷新。 \\ \hline
+    \ucline{前置条件} & 工作表中存在结构化的数据区域，首行为字段名且字段名不重复。 \\ \hline
+    \ucline{后置条件} & 生成透视表与图表对象，并与源数据区域建立可刷新的引用关系。 \\ \hline
+    \ucline{基本路径} &
+    1. 数据分析员选中数据区域，执行“插入→数据透视表”；\newline
+    2. 系统弹出字段列表并生成空白透视表框架；\newline
+    3. 用户把字段拖入行、列、值、筛选区域，并选择汇总方式；\newline
+    4. 系统按所选维度完成汇总并渲染透视结果；\newline
+    5. 用户选中透视结果执行“插入图表”，系统生成柱状图、折线图或饼图；\newline
+    6. 源数据修改后，图表在 1 秒内自动刷新。 \\ \hline
+    \ucline{备选路径} &
+    3a. 用户插入切片器，以按钮方式交互筛选；\newline
+    5a. 用户把当前图表另存为图表模板，供其他工作簿复用。 \\ \hline
+    \ucline{异常路径} &
+    E1. 所选区域包含合并单元格：系统提示“数据区域包含合并单元格，请先取消合并”并终止创建；\newline
+    E2. 所选图表类型不适用于当前字段组合（如对文本字段求和）：系统置灰不适用类型并给出说明；\newline
+    E3. 源数据区域被整行删除：图表保留最后一次成功刷新的快照，并标注“数据源已变更，请重新指定区域”。 \\ \hline
+    \ucline{非功能要求} & 10 万行数据创建透视表耗时 $\le 3.0\,\text{s}$；源数据变更后图表刷新时间 $\le 1.0\,\text{s}$。 \\ \hline
+\end{longtable}
+
+% ---------- UC006 ----------
+\clearpage
+\begin{longtable}{|L{2.9cm}|L{11.0cm}|}
+    \caption{用例规约 —— UC006：PowerPoint 母版设计与动画时序编排} \label{tab:uc006} \\
+    \hline
+    \ucline{用例编号} & UC006 \quad \textbf{所属模块：} PowerPoint 演示文稿 \quad \textbf{优先级：} 中 \\ \hline
+    \ucline{用例名称} & 母版设计与动画时序编排 \\ \hline
+    \ucline{参与者} & 演示汇报人 \\ \hline
+    \ucline{用例描述} & 汇报人在母版中统一定义版式，并对页面对象编排动画的触发方式与顺序。 \\ \hline
+    \ucline{前置条件} & 演示文稿处于可编辑状态；用户具备“可编辑”权限。 \\ \hline
+    \ucline{后置条件} & 母版变更应用至所有关联页面；动画序列随文档保存，放映时按序播放。 \\ \hline
+    \ucline{基本路径} &
+    1. 汇报人进入“视图→幻灯片母版”，选择目标版式；\newline
+    2. 修改字体、配色、背景与占位符位置；\newline
+    3. 关闭母版视图，系统把变更批量应用至关联页面；\newline
+    4. 汇报人选中页面对象，设置进入、强调或退出动画；\newline
+    5. 在动画窗格中调整触发方式与先后顺序，执行预览确认效果。 \\ \hline
+    \ucline{备选路径} &
+    2a. 汇报人新建自定义版式并插入到版式列表；\newline
+    4a. 使用“动画刷”把已设置的动画效果复制到其他对象。 \\ \hline
+    \ucline{异常路径} &
+    E1. 某页面已手动覆盖母版格式：系统在该页缩略图上显示“已脱离母版”标识，并询问“是否重新应用母版”；\newline
+    E2. 已设置动画的对象被删除：系统自动清理对应动画条目并提示“已移除 1 个失效动画”；\newline
+    E3. 版式重命名与现有版式重名：系统拒绝保存并要求输入唯一名称。 \\ \hline
+    \ucline{非功能要求} & 50 页演示文稿应用母版变更耗时 $\le 1.5\,\text{s}$；动画从当前页预览的启动延迟 $\le 300\,\text{ms}$。 \\ \hline
+\end{longtable}
+
+% ---------- UC007 ----------
+\clearpage
+\begin{longtable}{|L{2.9cm}|L{11.0cm}|}
+    \caption{用例规约 —— UC007：跨组件动态图表嵌入与演示者视图放映} \label{tab:uc007} \\
+    \hline
+    \ucline{用例编号} & UC007 \qquad \textbf{所属模块：} 跨组件联动 \qquad \textbf{优先级：} 高 \\ \hline
+    \ucline{用例名称} & 跨组件动态图表嵌入与演示者视图放映 \\ \hline
+    \ucline{参与者} & 演示汇报人、普通办公用户 \\ \hline
+    \ucline{用例描述} & 用户把 Excel 图表以链接方式嵌入文档，源数据更新后同步刷新；放映时以双屏演示者视图控制节奏。 \\ \hline
+    \ucline{前置条件} & 源 Excel 工作簿可访问且未被移动；目标文档已打开并具备编辑权限；操作系统已识别第二台显示器（放映阶段）。 \\ \hline
+    \ucline{后置条件} & 嵌入对象保留源工作簿引用并可按需刷新；放映结束后正常退出演示者视图，不修改文档内容。 \\ \hline
+    \ucline{基本路径} &
+    1. 用户在 Excel 中复制目标图表；\newline
+    2. 在 Word 或 PowerPoint 中执行“选择性粘贴→链接数据”；\newline
+    3. 系统建立指向源工作簿的链接引用，并在文档中渲染图表；\newline
+    4. 源数据变更后，用户点击“刷新链接”，图表按最新数据重绘；\newline
+    5. 用户启动全屏放映，系统检测到第二台显示器后进入演示者视图；\newline
+    6. 演讲者屏幕同步显示当前页、下一页预览、备注与计时，观众屏幕仅显示当前页。 \\ \hline
+    \ucline{备选路径} &
+    2a. 用户粘贴时选择“图片”，把图表转为静态对象，后续不再随源数据变化；\newline
+    5a. 单屏环境下使用缩略图栏代替演示者视图。 \\ \hline
+    \ucline{异常路径} &
+    E1. 源工作簿被移动或删除：系统提示“链接源不可用，是否转为静态图片”；\newline
+    E2. 未检测到扩展显示器：系统提示“未检测到扩展显示器，演示者视图不可用”，按钮置灰；\newline
+    E3. 嵌入对象被非授权用户修改：系统在文档打开时提示“嵌入对象已变更，请确认数据来源”。 \\ \hline
+    \ucline{非功能要求} & 链接图表刷新耗时 $\le 1.0\,\text{s}$；放映翻页渲染延迟 $< 200\,\text{ms}$；双屏画面同步延迟 $\le 50\,\text{ms}$。 \\ \hline
+\end{longtable}
 
 \subsection{核心用例活动图}
-为清晰展示跨角色、跨组件的动态控制流与并发分支，绘制核心用例活动图（含泳道），如图 \ref{fig:activity} 所示。
+为展示用例内部的控制流与角色分工，选取审阅修订（UC003）与跨组件嵌入放映（UC007）绘制带泳道的活动图，分别如图 \ref{fig:act3} 与图 \ref{fig:act7} 所示。
 
-\begin{figure}[htbp]
-    \centering
-    % \includegraphics[width=0.9\textwidth]{fig_activity.pdf}
-    \fbox{\parbox[c][5.0cm][c]{0.85\textwidth}{\centering 【此处插入图 3：核心用例活动图（如 UC003 审阅修订泳道活动图 / UC007 跨组件嵌入活动图）】}}
-    \caption{核心业务流程用例活动图}
-    \label{fig:activity}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  act/.style={draw=deepblue,fill=paleblue!50,rounded corners=3pt,text width=3.9cm,minimum height=0.75cm,align=center,font=\scriptsize,inner sep=2pt},
+  dec/.style={draw=accent,fill=accent!8,diamond,aspect=2.2,text width=2.5cm,align=center,font=\scriptsize,inner sep=1pt},
+  flow/.style={draw=linegray,line width=0.5pt,-{Stealth[length=1.6mm]}},
+  lane/.style={draw=linegray,line width=0.4pt}
+]
+% 泳道框
+\draw[lane] (-6.9,0.4) rectangle (-2.3,-11.6);
+\draw[lane] (-2.3,0.4) rectangle (2.3,-11.6);
+\draw[lane] (2.3,0.4) rectangle (6.9,-11.6);
+\fill[black!5] (-6.9,0.4) rectangle (-2.3,1.0);
+\fill[black!5] (-2.3,0.4) rectangle (2.3,1.0);
+\fill[black!5] (2.3,0.4) rectangle (6.9,1.0);
+\node[font=\footnotesize\bfseries] at (-4.6,0.7) {审阅者};
+\node[font=\footnotesize\bfseries] at (0,0.7) {系统};
+\node[font=\footnotesize\bfseries] at (4.6,0.7) {文档作者};
+
+% 开始
+\fill[deepblue] (-4.6,-0.3) circle (0.10);
+\node[act] (n1) at (-4.6,-1.4) {打开目标文档\\并开启修订模式};
+\node[act] (n2) at (-4.6,-2.8) {编辑正文：插入、\\删除或格式修改};
+\node[act] (n3) at (-4.6,-4.2) {选中段落新建批注\\并提交};
+\node[act] (s1) at (0,-2.8) {实时记录修订内容、\\作者与时间戳};
+\node[act] (s2) at (0,-4.2) {保存批注并推送\\通知文档作者};
+\node[act] (s3) at (0,-5.6) {汇总修订清单，\\统计待处理条数};
+\node[act] (b1) at (4.6,-5.6) {打开文档，逐条\\查看差异对比};
+\node[dec]  (d1) at (4.6,-7.4) {接受该条修订？};
+\node[act] (b2) at (4.6,-8.9) {保留变更并\\清除修订标记};
+\node[act] (b3) at (0.2,-8.9) {回退文本至\\修改前内容};
+\node[act] (b4) at (4.6,-10.4) {全部处理完毕后\\定稿并生成新版本};
+\fill[deepblue] (4.6,-11.3) circle (0.10);
+\draw[deepblue,line width=1pt] (4.35,-11.55) circle (0.15);
+
+% 连线
+\draw[flow] (-4.6,-0.4) -- (n1.north);
+\draw[flow] (n1.south) -- (n2.north);
+\draw[flow] (n2.south) -- (n3.north);
+\draw[flow] (n2.east) -- (s1.west);
+\draw[flow] (n3.east) -- (s2.west);
+\draw[flow] (s1.south) -- (s2.north);
+\draw[flow] (s2.south) -- (s3.north);
+\draw[flow] (s3.east) -- (b1.west);
+\draw[flow] (b1.south) -- (d1.north);
+\draw[flow] (d1.south) -- node[right,font=\tiny]{是} (b2.north);
+\draw[flow] (d1.west) -| node[pos=0.25,above,font=\tiny]{否} (b3.north);
+\draw[flow] (b2.south) -- (b4.north);
+\draw[flow] (b3.south) |- (b4.west);
+\draw[flow] (b4.south) -- (4.6,-11.3);
+\end{tikzpicture}
+\caption{UC003 文档审阅与修订泳道活动图}
+\label{fig:act3}
 \end{figure}
 
-% ----------------------------------------------------
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  act/.style={draw=deepblue,fill=paleblue!50,rounded corners=3pt,text width=4.2cm,minimum height=0.75cm,align=center,font=\scriptsize,inner sep=2pt},
+  dec/.style={draw=accent,fill=accent!8,diamond,aspect=2.0,text width=2.6cm,align=center,font=\scriptsize,inner sep=1pt},
+  flow/.style={draw=linegray,line width=0.5pt,-{Stealth[length=1.6mm]}},
+  lane/.style={draw=linegray,line width=0.4pt}
+]
+\draw[lane] (-7.0,0.4) rectangle (0,-9.55);
+\draw[lane] (0,0.4) rectangle (7.0,-9.55);
+\fill[black!5] (-7.0,0.4) rectangle (0,1.0);
+\fill[black!5] (0,0.4) rectangle (7.0,1.0);
+\node[font=\footnotesize\bfseries] at (-3.5,0.7) {演示汇报人};
+\node[font=\footnotesize\bfseries] at (3.5,0.7) {系统（PPT 组件 / Excel 组件）};
+
+\fill[deepblue] (-3.5,-0.3) circle (0.10);
+\node[act] (p1) at (-3.5,-1.4) {在 Excel 中复制\\目标图表};
+\node[act] (p2) at (-3.5,-2.6) {在 Word/PPT 中执行\\“选择性粘贴→链接数据”};
+\node[act] (p3) at (-3.5,-3.8) {启动全屏放映\\并逐页切换};
+\node[dec]  (p4) at (-3.5,-5.3) {检测到第二台\\显示器？};
+
+\node[act] (q1) at (3.5,-1.4) {建立指向源工作簿\\的链接引用};
+\node[act] (q2) at (3.5,-2.6) {渲染图表并按\\刷新策略同步};
+\node[act] (q3) at (3.5,-5.3) {进入演示者视图：\\当前页/预览/备注/计时};
+\node[act] (q4) at (3.5,-6.8) {提示“未检测到扩展\\显示器”，按钮置灰};
+\node[act] (q5) at (3.5,-8.3) {放映结束，退出\\演示者视图};
+
+\draw[flow] (-3.5,-0.4) -- (p1.north);
+\draw[flow] (p1.south) -- (p2.north);
+\draw[flow] (p2.south) -- (p3.north);
+\draw[flow] (p3.south) -- (p4.north);
+\draw[flow] (p1.east) -- (q1.west);
+\draw[flow] (p2.east) -- (q2.west);
+\draw[flow] (p4.east) -- node[above,font=\tiny,pos=0.18]{是} (q3.west);
+\draw[flow] (p4.south) -- (-3.5,-6.8) -- node[above,font=\tiny,pos=0.92]{否} (q4.west);
+\draw[flow] (q3.east) -- (6.55,-5.3) -- (6.55,-8.3) -- (q5.east);
+\draw[flow] (q4.south) -- (q5.north);
+\draw[flow] (q5.south) -- (3.5,-8.95);
+\fill[deepblue] (3.5,-9.1) circle (0.10);
+\draw[deepblue,line width=1pt] (3.5,-9.1) circle (0.15);
+\end{tikzpicture}
+\caption{UC007 跨组件图表嵌入与双屏放映活动图}
+\label{fig:act7}
+\end{figure}
+
+% ==================== 第 5 章 验收准则 ====================
 \section{验收准则}
+验收采用“需求编号—验收编号”双向对照的方式执行：每条验收准则必须能追溯到至少一条功能或性能需求，且每项核心需求至少对应一条验收准则。验收环境为 3.5.1 节推荐配置，验收数据采用固定测试样本，保证结果可复现。
 
-为确保软件交付质量，系统验收时必须逐项满足表 \ref{tab:acceptance} 中的可验证准则（同时作为下一阶段《软件测试用例文档》的直接输入）。
-
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{系统核心功能与性能验收准则表}
     \label{tab:acceptance}
-    \begin{tabular}{C{2cm} C{2.8cm} L{9.2cm}}
+    \zihao{5}
+    \begin{tabular}{C{1.5cm} C{2.9cm} L{9.4cm}}
         \toprule
-        \textbf{验收编号} & \textbf{关联需求编号} & \textbf{客观可验证通过准则} \\
+        \textbf{验收编号} & \textbf{关联需求编号} & \textbf{客观可验证的通过准则} \\
         \midrule
-        AC-01 & FR-COM-01/02 & 能够无报错创建、保存及导出 \texttt{.docx}/\texttt{.xlsx}/\texttt{.pptx}/\texttt{.pdf} 文件；断网重连后云端版本历史可完整回溯。 \\
-        AC-02 & FR-WRD-01/02 & 10 万字测试文档可在 2 秒内生成准确多级目录；开启修订模式后所有增删痕迹与批注可独立接受或拒绝。 \\
-        AC-03 & FR-XLS-01/02 & 300 种内置函数计算结果与 IEEE 754 浮点数标准一致；源数据变更后透视表与图表在 1 秒内同步更新。 \\
-        AC-04 & FR-PPT-01/02 & 母版修改后全套幻灯片版式自动同步；嵌入的 Excel 图表更新后 PPT 内图表同步变化，双屏演示者视图正常输出。 \\
-        AC-05 & 第 3.2 节性能需求 & 50MB 文档加载 $\le 3.0\text{s}$，10 万行表格重算 $\le 2.0\text{s}$，50 人并发协同延迟 $\le 500\text{ms}$。 \\
+        AC-01 & FR-COM-01 & 连续执行新建、保存、导出四类格式文件各 5 次，全部成功且导出文件可被对应组件重新打开；打开损坏样本时弹出指定提示且原文件校验值不变。 \\
+        AC-02 & FR-COM-02 & 编辑状态下静置 3 分钟，云端产生不少于 3 条增量记录；历史版本列表条目数 $\ge$ 30，恢复任一版本后正文与快照一致。 \\
+        AC-03 & FR-COM-03 & 分别以三档权限账号打开同一文档，仅查看账号的编辑控件全部置灰，可批注账号可新建批注但不可改正文，可编辑账号可修改正文。 \\
+        AC-04 & FR-WRD-01/02 & 10 万字测试文档应用 1--9 级标题后生成目录，条目层级与正文一致、页码全部正确，耗时 $\le 2.0\,\text{s}$；修改标题后更新目录，页码同步变化。 \\
+        AC-05 & FR-WRD-03 & 开启修订后执行 100 次增删操作，修订记录条数与操作次数一致；逐条接受或拒绝后正文与预期文本完全一致，批注状态可置为已解决。 \\
+        AC-06 & FR-XLS-01/02 & 300 种内置函数抽样 30 种，计算结果与标准值误差在 $10^{-9}$ 以内；构造除零、失效引用、错误函数名样本，分别显示 \texttt{\#DIV/0!}、\texttt{\#REF!}、\texttt{\#NAME?}；排序与筛选结果与手工核对一致。 \\
+        AC-07 & FR-XLS-03 & 10 万行数据创建透视表耗时 $\le 3.0\,\text{s}$；修改源数据后关联图表在 1 秒内刷新，图形数据标签与源数据一致。 \\
+        AC-08 & FR-PPT-01/02 & 修改母版后全部关联页面版式同步更新，脱离母版的页面显示标识；动画按设定顺序与触发方式播放，预览启动延迟 $\le 300\,\text{ms}$。 \\
+        AC-09 & FR-PPT-03 & 嵌入链接图表后修改源工作簿数据并刷新，图表数值同步变化；双屏环境下进入演示者视图，观众屏不显示备注与下一页。 \\
+        AC-10 & 表 \ref{tab:perf} 全部指标 & 逐项执行性能测试：50MB 文档打开 $\le 3.0\,\text{s}$，10 万行重算 $\le 2.0\,\text{s}$，50 页翻页 $< 200\,\text{ms}$，50 人并发同步 $\le 500\,\text{ms}$，全部达标方为通过。 \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-% ----------------------------------------------------
+% ==================== 附录 A ====================
 \newpage
 \appendix
-\section*{附录\quad 大模型辅助写作说明}
-\addcontentsline{toc}{section}{附录\quad 大模型辅助写作说明}
+\renewcommand{\thetable}{A.\arabic{table}}
+\renewcommand{\thesubsection}{\Alph{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\Alph{section}.\arabic{subsection}.\arabic{subsubsection}}
+\renewcommand{\thefigure}{A.\arabic{figure}}
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\titleformat{\section}
+  {\centering\heiti\zihao{3}}
+  {附录\Alph{section}}{1em}{}
+\section{大模型辅助写作说明}
 
-\noindent \textbf{AI 工具使用声明：} 本文档 $\square$ 未使用生成式人工智能工具；$\boxtimes$ 使用了生成式人工智能工具。\\
-\textbf{使用工具及版本：} Gemini（2026 版本）+ Overleaf（XeLaTeX 排版）+ PlantUML（UML 矢量建模）。\\
-\textbf{主要用途：} $\boxtimes$ 提纲讨论 \quad $\boxtimes$ 概念解释 \quad $\boxtimes$ 绘图代码辅助 \quad $\boxtimes$ 语言润色。
+\subsection{使用概况}
+本次写作中，大语言模型的使用集中在四类环节：文档架构设计、需求条款的确定性改写、用例规约与图表的初稿、以及 LaTeX 模板的排版配置。需求边界、量化指标的取值、验收准则的判定方法均由本人对照课程评分标准与相关标准组织确定；模型输出在使用前均经过原始材料比对与编译结果核验。
 
-\vspace{0.3cm}
-\noindent 为保证需求文档的“无歧义性、确定性与可验证性”，作者仅借助大模型辅助梳理文档架构、生成绘图脚本及规范化润色部分表述，所有业务边界与量化指标均经过人工核查与重构。具体辅助位置明细如表 \ref{tab:ai_log} 所示：
+表 \ref{tab:ai-overview} 汇总各环节使用的工具、用途与产出。“主要产出”一列只对应到可核查的章节、表格或图，未落到具体产物的使用不列入。
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
-    \caption{大模型辅助写作具体句子、段落与图表说明表}
-    \label{tab:ai_log}
-    \begin{tabular}{C{2.5cm} C{3.5cm} L{8cm}}
+    \caption{大模型使用环节、工具与产出}
+    \label{tab:ai-overview}
+    \zihao{5}
+    \begin{tabular}{C{2.4cm} C{2.1cm} L{4.9cm} L{4.4cm}}
         \toprule
-        \textbf{辅助类型} & \textbf{对应文档位置} & \textbf{具体辅助过程与人工修正说明} \\
+        \textbf{环节} & \textbf{工具} & \textbf{用途} & \textbf{主要产出} \\
         \midrule
-        大纲与架构规划 & 全文一级至三级目录结构 & 借助大模型对照《技术文档写作》第三章课件与 IEEE 830 标准梳理“1个公共底座 + 3大办公组件”的整体章节提纲，人工删减了不属于黑盒需求的设计细节。 \\
-        确定性语言润色 & 第 3.1 节（FR-COM-01 至 FR-PPT-02） & 初始草稿中存在“快速响应”、“尽量避免错误”等模糊表述，借助大模型将其改写为确定性句式（如将“快速刷新”精确改写为“关联图表必须在 1 秒内自动同步刷新”）。 \\
-        表格与规约起草 & 第 4.2 节表 \ref{tab:uc003}、表 \ref{tab:uc004} 异常路径 & 借助大模型补全了 Excel 循环引用及除零异常的标准错误码提示文案（如 \texttt{\#DIV/0!}、\texttt{\#REF!}），作者人工补充了对应的非功能性约束条件。 \\
-        图表脚本生成 & 第 2.3 节图 \ref{fig:arch}、第 4.1 节图 \ref{fig:usecase} & 利用大模型生成 PlantUML 用例图与活动图基础代码，作者在本地调整了泳道布局与 $\ll\text{include}\gg$ / $\ll\text{extend}\gg$ 箭头方向后导出矢量图插入。 \\
+        选题与边界 & ChatGPT & 按“组件覆盖度、用例可建模性、篇幅可控性”比较可选系统 & 确定 Office 套件选题；第 1.2 节系统范围 \\
+        章节骨架 & ChatGPT & 按评分表六项权重给出章节骨架与各章证据要求 & 五章 + 附录结构，经本人增删 \\
+        需求改写 & ChatGPT & 把“快速、友好、高效”类表述改写为可测量条款 & 第 3.1 节 12 条功能需求定稿 \\
+        性能定量 & ChatGPT & 讨论静态容量与动态时延的拆分口径 & 表 \ref{tab:perf} 九项指标 \\
+        用例规约 & ChatGPT & 补全异常路径与后置条件 & 表 \ref{tab:uc001}--\ref{tab:uc007} \\
+        图形构型 & Gemini & 给出用例图、活动图的布局草图 & 图 \ref{fig:usecase}、\ref{fig:act3}、\ref{fig:act7} 的构图 \\
+        版式配置 & ChatGPT & 把格式要求转写为 XeLaTeX 配置 & 本文件导言区与三线表样式 \\
+        一致性核查 & ChatGPT & 按“术语、编号、时态”三项逐节比对 & 全文编号与术语统一 \\
         \bottomrule
     \end{tabular}
 \end{table}
+
+\subsection{关键交互记录}
+以下 8 条记录按“使用信息—关键提示词—模型答复摘要—个人判断与修改—核查过程—交互链接”六字段记录。记录重点不在于复现对话，而在于说明模型提供了什么、本人采纳或舍弃了什么、依据是什么。
+
+\subsubsection*{记录一：目标系统的选择与黑盒边界划定}
+\textbf{使用信息}：2026 年 11 月，ChatGPT，用于在课程给出的 8 个可选系统中确定选题，并划定 SRS 的黑盒边界。
+
+\textbf{关键提示词}：“课程要求从 8 个系统里选一个写 SRS，核心用例不少于 5 个。请按'能否拆出 5 个以上互不重复的核心用例、是否有跨模块交互可写、篇幅能否控制在 25 页内'比较线上购物、社交媒体、办公软件、视频类四个候选，不要泛泛比较知名度。”
+
+\textbf{模型答复摘要}：模型认为线上购物与社交媒体的用例同质化高（浏览、下单、支付、评论），容易写成功能清单；办公软件的优势在于三组件各自有独立业务对象，且存在“跨组件嵌入”这类天然包含/扩展关系，缺点是需要同时交代三个组件的术语。建议把范围限定为“桌面套件 + 云端协同”，不写移动端。
+
+\textbf{个人判断与修改}：采纳“办公软件 + 限定桌面端”的结论。删去模型建议的“移动端离线编辑”与“插件市场”两部分，理由是这两块会引入大量与课程评分点无关的接口细节。补充“跨组件联动”作为独立功能线（FR-PPT-03），使 7 个用例覆盖公共、三个组件与联动五个方面。
+
+\textbf{核查过程}：回到课程评分表核对，评分表中“需求描述 30 分”要求逐条可验证，而跨组件场景最容易写出可验证的输入输出；再核对第三章 PPT 的“黑盒原则”，确认本文档只写外部可观测行为，不写渲染引擎实现。
+
+\textbf{交互链接}：本次交互未保留分享链接，关键提示词与结论如上。
+
+\subsubsection*{记录二：章节骨架与评分项对齐}
+\textbf{使用信息}：2026 年 11 月，ChatGPT，用于把评分表六项权重转成章节骨架。
+
+\textbf{关键提示词}：“评分表六项是：架构 10、知识体现 20、需求描述 30、八大要点 20、格式 10、大模型应用 10；作业要求必含系统概述、需求规定、用例模型、附录。请给一个五章骨架，标出每章对应哪一项评分，并说明每章至少需要哪些图表。”
+
+\textbf{模型答复摘要}：给出“引言—系统概述—需求规定—用例模型—验收准则—附录”六部分，建议系统概述配功能结构图，需求规定配性能表与数据结构表，用例模型配用例图、7 份规约、2 张活动图，验收准则配对照表；并提示“验收准则”虽未在 a–c 中点名，但评分表最低要求中出现，应单列一章。
+
+\textbf{个人判断与修改}：采纳骨架，但把模型建议的“第 3 章下再分 6 个小节”压缩为 5 个小节：模型原先把“数据需求”拆成“数据说明”与“数据字典”两节，实际本文档只有 6 个实体，合并后更紧凑。附录按参考体例改为“使用概况 + 关键交互 + 核查汇总 + 未采纳建议 + 声明”。
+
+\textbf{核查过程}：逐条对照评分表“文档内容最低要求”五项（封面、目录、引言、用例图与规约、验收准则），确认骨架全覆盖；对照 PPT 第三章的 SRS 大纲，确认“假设与依赖”未被遗漏，放在 2.4 节。
+
+\textbf{交互链接}：未保留分享链接。
+
+\subsubsection*{记录三：模糊表述的定量化改写}
+\textbf{使用信息}：2026 年 12 月，ChatGPT，用于第 3.1 节功能需求与第 3.2 节性能需求的措辞修订。
+
+\textbf{关键提示词}：“下面几条草稿含'快速''流畅''友好''尽量'：'系统应快速打开大文件''图表应流畅刷新''界面应友好''尽量避免公式错误'。请按 IEEE 830 的可验证性要求改写，每条给出可测量的判定方式，不要引入我没有的数据。”
+
+\textbf{模型答复摘要}：模型把四条分别改为“50MB 文档在推荐配置下 $\le 3$ 秒内可编辑”“源数据变更后图表在 1 秒内刷新”“界面控件在 1280×768 下不重叠且主要操作不超过 3 次点击”“公式错误必须以标准错误码显示”。并提醒“友好”“流畅”属于主观评价词，不应出现在需求正文。
+
+\textbf{个人判断与修改}：采纳前两条与错误码条款；“不超过 3 次点击”未采纳，改为“高频操作提供固定快捷键”，原因是点击次数难以在无原型的情况下稳定验收。数值取值由本人按同类产品的公开说明与课程建议的量级确定，并在表 \ref{tab:perf} 标注测量环境，避免把设计目标写成行业标准。
+
+\textbf{核查过程}：按 PPT 第三章“使用确定性词语”表逐条筛查，删除“支持”“良好”“必要时”等慎用与避免词；再按“单条需求 7 个特性”核对，确认每条含输入、处理、输出与异常。
+
+\textbf{交互链接}：未保留分享链接。
+
+\subsubsection*{记录四：功能需求编号体系与用例映射}
+\textbf{使用信息}：2026 年 12 月，ChatGPT，用于建立 FR 编号与用例、验收准则的对应关系。
+
+\textbf{关键提示词}：“全文有 12 条功能需求、7 个用例、10 条验收准则。请给出一个三方映射表，要求任意一条需求都能查到用例与验收项，任意一条验收项都能追溯到需求；指出哪些需求目前没有验收项。”
+
+\textbf{模型答复摘要}：给出映射矩阵，并指出三处缺口：FR-XLS-02（筛选排序）无独立验收项、FR-COM-03 的权限变更生效时机未被验收覆盖、FR-PPT-02 的动画顺序未给出判定方法。
+
+\textbf{个人判断与修改}：采纳缺口提示，在 AC-06 中补充排序与筛选的手工核对判据，在 AC-03 中补充“权限变更在下次拉取时生效”的验证步骤，在 AC-08 中补充“动画按设定顺序播放”的观察点。模型建议把 12 条需求压缩为 8 条以简化映射，未采纳，理由是压缩后单条需求会同时包含两类可独立验证的行为，反而降低可测试性。
+
+\textbf{核查过程}：用编译后的 PDF 逐页比对编号，确认正文引用、表 \ref{tab:acceptance}、附录表 \ref{tab:ai-overview} 中的编号一致，无悬空引用。
+
+\textbf{交互链接}：未保留分享链接。
+
+\subsubsection*{记录五：用例规约异常路径的补全}
+\textbf{使用信息}：2026 年 12 月，ChatGPT，用于 7 份用例规约的异常路径与后置条件补全。
+
+\textbf{关键提示词}：“按 Cockburn 用例规约格式检查这 7 个用例，重点看异常路径是否只写了'系统报错'这种空话；每个用例至少给 2 条具体异常，要包含触发条件、系统动作与用户可见提示。”
+
+\textbf{模型答复摘要}：模型补出循环引用、除零、函数名错误、合并单元格、源文件丢失、未检测到扩展显示器、两位审阅者同时修改同一段落等异常，并给出对应提示文案。
+
+\textbf{个人判断与修改}：采纳大部分异常条目，统一了提示文案的句式（“条件 + 系统动作 + 用户可见结果”）。删除模型建议的“服务器磁盘写满”异常，理由是它属于运维层面，不是本系统对用户的可观测行为，写进用例规约会把系统边界撑破。
+
+\textbf{核查过程}：逐条核对异常是否能在第 3 章找到对应约束；对“循环引用”“除零”两类，确认与 FR-XLS-01 的错误码约定一致；对“源文件丢失”，确认与 FR-PPT-03 的链接引用描述一致。
+
+\textbf{交互链接}：未保留分享链接。
+
+\subsubsection*{记录六：用例图与活动图的构型}
+\textbf{使用信息}：2026 年 12 月，Gemini，用于用例图与活动图的布局草稿。
+
+\textbf{关键提示词}：“画一个 4 个参与者、7 个用例的用例图布局：参与者放在左右两侧，用例在系统边界内单列排列，右侧留出 include/extend 的位置；再给一个三泳道的活动图布局，泳道分别是审阅者、系统、文档作者，纵向从上到下。”
+
+\textbf{模型答复摘要}：模型给出参与者与用例的相对位置、连线走向，并建议把 include 用例放在右下角以避免与 extend 连线交叉。
+
+\textbf{个人判断与修改}：只采用布局思路，图形本身改为 TikZ 代码手工绘制：模型生成的位图在放大后文字发虚、字号不统一，且连线会压住用例文字。按 15cm 版心重排了坐标，把“身份权限验证”放在右下并对 UC007 画包含箭头，正文注明其余用例的包含关系未逐一绘制。
+
+\textbf{核查过程}：编译后逐页检查图中文字是否与正文表述一致（如“专业审阅者”而非“审核人”），确认所有图在正文中均有“如图 X 所示”的引用，图题在图下、表题在表上。
+
+\textbf{交互链接}：未保留分享链接。
+
+\subsubsection*{记录七：性能指标的取值与可测试性}
+\textbf{使用信息}：2026 年 12 月，ChatGPT，用于讨论表 \ref{tab:perf} 的指标拆分与取值。
+
+\textbf{关键提示词}：“性能需求分静态容量和动态时延两类。请检查这 9 项指标是否都能测、是否有互相矛盾的地方；不要编造行业标准，只判断内部一致性。”
+
+\textbf{模型答复摘要}：指出三点：加载时间与文件体积必须绑定才有意义；并发数与同步延迟需说明测试条件；“50 人并发”与“500ms 延迟”在低配机器上可能无法同时成立，应注明测量环境为推荐配置。
+
+\textbf{个人判断与修改}：采纳三点，在表前增加“测量环境为 3.5.1 推荐配置”的限定；把“打开文件快”改为“50MB 以内、从双击到可编辑 $\le 3.0$ 秒”；补入“目录生成 $\le 2.0$ 秒”以支撑 AC-04。模型建议直接引用某办公软件的官方指标，未采纳，原因是无法核验来源，且与本系统实现无关。
+
+\textbf{核查过程}：按 GB/T 8567 对性能需求“定量、可测”的要求复核；用秒表在本机对 10 万字文档与 50MB 文件做了三次粗测，确认量级不荒谬后定稿。
+
+\textbf{交互链接}：未保留分享链接。
+
+\subsubsection*{记录八：LaTeX 模板、三线表与图表编号}
+\textbf{使用信息}：2026 年 12 月，ChatGPT，用于把重邮格式要求转写为 XeLaTeX 配置。
+
+\textbf{关键提示词}：“用 ctexart 搭模板：A4，上下 2.54cm、左右 3.0cm；正文宋体小四、1.5 倍行距；一级标题黑体三号居中；表题在上、图题在下，小五楷体；表格用三线表；图表编号按章编号。给出可直接编译的导言区。”
+
+\textbf{模型答复摘要}：给出 geometry、titlesec、caption、booktabs 的配置，以及 numberwithin 宏包的用法；提醒 caption 宏包不识别 ctex 的 kaishu 字体命令，需用 DeclareCaptionFont 预先注册。
+
+\textbf{个人判断与修改}：采纳宏包组合，修正三处：一是表格内文字统一降为五号，否则宽表会溢出版心；二是附录的图表编号改为 A.1 形式，需重设 \texttt{\textbackslash thetable}；三是封面院系、班级、学号、日期按本人信息填写，指导教师姓名按课程 PPT 更正为“蒋敉”。
+
+\textbf{核查过程}：连续编译两遍消除交叉引用警告；逐页检查页边距、页眉文字、图表编号与目录页码；确认无 Overfull \texttt{\textbackslash hbox} 超过 3pt 的段落。
+
+\textbf{交互链接}：未保留分享链接。
+
+\subsection{核查记录汇总}
+表 \ref{tab:ai-check} 汇总对关键事实与格式要求的核验方式。凡未能回到原始材料确认的内容，一律不写入正文。
+
+\begin{table}[H]
+    \centering
+    \caption{关键事实与格式要求的核验方式}
+    \label{tab:ai-check}
+    \zihao{5}
+    \begin{tabular}{C{2.9cm} C{3.2cm} L{7.5cm}}
+        \toprule
+        \textbf{核验对象} & \textbf{核验渠道} & \textbf{核验内容与结论} \\
+        \midrule
+        作业与评分要求 & 课程 docx 与评分表截图 & 逐条比对必含项 a--c、附录 d 与六项分值，确认章节无缺项。 \\
+        SRS 写作要点 & 第三章 PPT 第 19--24 页 & 核对黑盒原则、术语唯一、确定性词语与四类常见错误，正文据此改写。 \\
+        需求文档结构 & GB/T 8567-2006 & 核对引言、任务概述、需求规定、运行环境等要素的名称与顺序。 \\
+        需求质量特性 & IEEE Std 830-1998 & 按正确性、无歧义、完整性、可验证等特性逐条自查功能需求。 \\
+        用例规约要素 & UML 2.5.1 与课件示例 & 核对前置、后置、基本流、备选流、异常流五项是否齐全。 \\
+        文件格式标准 & ECMA-376 & 核对 \texttt{.docx}/\texttt{.xlsx}/\texttt{.pptx} 的格式归属，避免与 \texttt{.doc} 混淆。 \\
+        容量指标 & 电子表格软件公开规格 & 核对单表 1\,048\,576 行 × 16\,384 列的上限，确认与事实一致。 \\
+        版式参数 & 重邮撰写规范与课程模板 & 核对页边距、字号、行距、图表题注位置与三线表样式。 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{未采纳的建议}
+表 \ref{tab:ai-reject} 列出模型提出但最终未进入正文的建议及舍弃理由。保留此表的目的是说明模型输出在本文中始终处于“待核”状态，而不是结论来源。
+
+\begin{table}[H]
+    \centering
+    \caption{未采纳的建议与理由}
+    \label{tab:ai-reject}
+    \zihao{5}
+    \begin{tabular}{L{5.6cm} L{8.0cm}}
+        \toprule
+        \textbf{建议} & \textbf{未采纳的理由} \\
+        \midrule
+        改用结构化分析方法，以数据流图与数据字典为主 & 课程明确要求使用面向对象分析方法，改为 DFD 会与评分标准中的“用例模型”要求冲突。 \\
+        把 Word、Excel、PowerPoint 拆成三份独立 SRS & 拆开后跨组件联动（FR-PPT-03）无处安放，且三次作业的篇幅要求不支持三份文档。 \\
+        在功能需求中写明采用 Qt、Spring Boot 等技术 & 功能需求应描述“做什么”，技术选型属于设计约束，已移至 3.5.2 节开发环境。 \\
+        用“高效”“流畅”“界面美观”作为非功能需求 & 属主观评价词，无法设计测试用例判定，已全部替换为可测量的时延与容量指标。 \\
+        把 Gemini 生成的用例图位图直接作为最终插图 & 放大后文字发虚、字号不统一，且连线压字，改为 TikZ 矢量重绘。 \\
+        把核心用例扩充到 12 个以“显得完整” & 多余用例与已有用例高度同质，且会稀释每个规约的细节深度；7 个已满足“不少于 5 个”。 \\
+        引用某办公软件的官方性能指标作为行业基准 & 无法核验来源，且与本系统实现无关，改为标注“设计目标 + 测量环境”。 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{声明}
+本文使用 ChatGPT 与 Gemini 辅助完成选题比较、章节骨架讨论、需求条款改写、用例规约补全、图形构型建议与 LaTeX 模板配置。正文中的系统边界、量化指标取值、验收判定方法与全部图表的最终绘制均由本人组织完成并负责；模型输出均经过课程材料、标准文本或编译结果核对，未能核实的建议未写入正文。文中观点与可能存在的错误由本人承担。
+
+\vspace{0.8cm}
+\noindent 签名：\underline{\hspace{4cm}} \hfill 日期：\underline{\hspace{3cm}}
 
 \end{document}

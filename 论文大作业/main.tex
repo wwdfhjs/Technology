@@ -1,0 +1,170 @@
+% !TEX program = xelatex
+\documentclass[UTF8, zihao=-4, a4paper, oneside]{ctexart}
+
+% ==================== 1. 基础宏包与页面设置 ====================
+\usepackage[top=2.54cm, bottom=2.54cm, left=3.0cm, right=3.0cm]{geometry}
+\usepackage{fontspec}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{eso-pic}      % 封面校徽水印
+\usepackage{booktabs}     % 三线表
+\usepackage{array}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+
+% ==================== 2. 字体与行距硬性规范 ====================
+% 中文宋体、英文 Times New Roman、小四号字、1.5倍行距
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Courier New}
+\onehalfspacing
+
+% 图表标题：小五号楷体
+\captionsetup{
+    font={small, kaishu},
+    labelsep=quad
+}
+\captionsetup[table]{position=top}
+
+% 页眉页脚设置
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\kaishu\zihao{5} Office 综合办公软件套件毕业设计论文（摘要）}
+\fancyfoot[C]{\zihao{-5} \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\begin{document}
+
+% ==================== 3. 重邮标准封面页 ====================
+\begin{titlepage}
+    \AddToShipoutPictureBG*{%
+        \AtPageCenter{%
+            \makebox(0,0){\includegraphics[width=0.78\paperwidth]{封面_校名水印.png}}%
+        }%
+    }
+
+    \begin{flushright}
+        \songti\zihao{-4}
+        \begin{tabular}{ll}
+            文档编号： & CQUPT-ABS-2026-OFFICE \\
+            成\qquad 绩： & \underline{\hspace{3cm}} \\
+            教师签名： & \underline{\hspace{3cm}} \\
+        \end{tabular}
+    \end{flushright}
+
+    \vspace{0.8cm}
+    \begin{center}
+        \includegraphics[width=0.65\textwidth]{封面_校名红字.png}
+
+        \vspace{1.0cm}
+        {\heiti\zihao{2} 《技术文档写作》课程大作业}
+
+        \vspace{0.6cm}
+        {\heiti\zihao{-1} Office 综合办公软件套件\\毕业设计论文（摘要）}
+    \end{center}
+
+    \vspace{1.4cm}
+    \begin{center}
+        \songti\zihao{4}
+        \renewcommand{\arraystretch}{1.55}
+        \begin{tabular}{rc}
+            \textbf{学年学期：} & \underline{\makebox[7.5cm][c]{2026--2027学年秋学期}} \\
+            \textbf{课程名称：} & \underline{\makebox[7.5cm][c]{技术文档写作}} \\
+            \textbf{学生学院：} & \underline{\makebox[7.5cm][c]{软件工程学院（请修改）}} \\
+            \textbf{专业班级：} & \underline{\makebox[7.5cm][c]{XXXXXXXX（请修改）}} \\
+            \textbf{学生学号：} & \underline{\makebox[7.5cm][c]{202XXXXXXX（请修改）}} \\
+            \textbf{学生姓名：} & \underline{\makebox[7.5cm][c]{XXX（请修改）}} \\
+            \textbf{指导教师：} & \underline{\makebox[7.5cm][c]{蒋牧}} \\
+            \textbf{完成日期：} & \underline{\makebox[7.5cm][c]{2026年XX月XX日}} \\
+        \end{tabular}
+    \end{center}
+
+    \vfill
+    \begin{center}
+        {\songti\zihao{4}\textbf{重庆邮电大学教务处制}}
+    \end{center}
+\end{titlepage}
+
+% ==================== 4. 中文摘要页（严格执行硬性格式） ====================
+\setcounter{page}{1}
+
+% 论文题目（居中）
+\begin{center}
+    {\heiti\zihao{-2} 面向多模态协同的 Office 综合办公软件套件需求建模与测试研究}
+\end{center}
+\vspace{0.3cm}
+
+% 硬性要求：“摘要”二字为黑体三号居中，是一级标题。摘要与内容之间不空行。
+\begin{center}
+    {\heiti\zihao{3} 摘要}
+\end{center}
+\addcontentsline{toc}{section}{摘要}
+\nopagebreak
+
+% 正文：中文宋体、英文Times New Roman、小四号字、1.5倍行距（约516字）
+\songti\zihao{-4}
+\noindent\hspace{2em}随着数字化协同办公的深入发展，构建统一数据模型与多端协同能力的综合办公软件套件对提升知识生产效率具有重要意义。针对传统单机办公工具在文字处理、电子表格与演示文稿之间存在的格式壁垒、跨组件数据更新滞后以及多人并发编辑冲突等主要问题，本文围绕《Office 综合办公软件套件》开展需求工程与系统测试研究，重点涵盖公共云端协同底座、Word 长文档自动化排版与修订批注、Excel 公式依赖计算与数据透视可视化、PowerPoint 母版设计与跨组件动态图表联动等核心功能。研究采用面向对象分析方法，构建了包含 4 类参与者与 7 个核心用例的系统用例模型、分析类图及泳道活动图，并结合等价类划分、边界值分析与场景法设计了覆盖正向功能与负面异常的系统测试用例集。验证结果表明，所构建的需求规格说明书完整覆盖了系统黑盒边界与量化性能约束，16 组核心测试用例实现了对全部需求项与 6 项验收准则的 100\% 双向追踪覆盖，50MB 文档加载耗时不超过 3.0s，10 万行表格公式重算耗时不超过 2.0s，多人协同字符同步延迟控制在 500ms 以内。本文形成的需求建模与黑盒测试规范有效消除了多组件集成中的需求歧义，为综合办公软件的高质量工程化研发与验收提供了可靠依据。
+
+% 硬性要求：摘要内容与关键词间空一行
+\vspace{\baselineskip}
+
+% 硬性要求：“关键词”三个字采用宋体小四号加粗。按外延由大到小排列，采用EI标准检索词，关键词间用分号分开。
+\noindent{\songti\zihao{-4}\textbf{关键词}}\quad 办公自动化；综合办公软件套件；面向对象分析；跨组件数据联动
+
+\newpage
+
+% ==================== 5. 英文摘要页（与中文内容严格一致） ====================
+\begin{center}
+    {\bfseries\zihao{-2} Research on Requirements Modeling and Testing of Multimodal Collaborative Office Software Suite}
+\end{center}
+\vspace{0.3cm}
+
+\begin{center}
+    {\bfseries\zihao{3} Abstract}
+\end{center}
+\addcontentsline{toc}{section}{Abstract}
+\nopagebreak
+
+\zihao{-4}
+\noindent\hspace{2em}With the rapid advancement of digital collaborative office environments, developing a comprehensive office software suite with a unified data model and multi-terminal collaboration capabilities is of great significance for improving knowledge productivity. To address the major problems of traditional standalone office tools—such as format barriers among word processing, spreadsheets, and presentations, delayed cross-component data updates, and multi-user concurrent editing conflicts—this paper conducts requirements engineering and system testing research on the Office Comprehensive Office Software Suite. The research focuses on core functionalities including the shared cloud collaboration infrastructure, automated formatting and track-changes review in Word, formula dependency calculation and pivot visualization in Excel, as well as slide master design and cross-component dynamic chart linking in PowerPoint. By adopting an object-oriented analysis methodology, a system use-case model comprising 4 actor categories and 7 core use cases, an analysis class diagram, and swimlane activity diagrams are constructed. Furthermore, 16 system test cases covering both positive functions and negative exceptions are designed by integrating equivalence partitioning, boundary value analysis, and scenario-based testing methods. Validation results demonstrate that the established Software Requirements Specification completely defines the black-box system boundaries and quantitative performance constraints, achieving 100\% bidirectional traceability across all requirements and 6 acceptance criteria, with loading times under 3.0s for 50MB files, recalculation times within 2.0s for 100,000-row spreadsheets, and multi-user character synchronization latency below 500ms. The proposed requirements modeling and black-box testing specifications effectively eliminate requirement ambiguities in multi-component integration, providing a reliable engineering foundation for the high-quality development and acceptance of comprehensive office software.
+
+\vspace{\baselineskip}
+
+\noindent{\bfseries\zihao{-4}Keywords}\quad Office automation; Comprehensive office software suite; Object-oriented analysis; Cross-component data linking
+
+% ==================== 6. 附录 大模型辅助写作说明 ====================
+\newpage
+\appendix
+\section*{附录\quad 大模型辅助写作说明}
+\addcontentsline{toc}{section}{附录\quad 大模型辅助写作说明}
+
+\noindent \textbf{AI 工具使用声明：} 本文档 $\square$ 未使用生成式人工智能工具；$\boxtimes$ 使用了生成式人工智能工具。\\
+\textbf{使用工具及版本：} Gemini（2026 版本）+ Overleaf（XeLaTeX 排版）。\\
+\textbf{主要用途：} $\boxtimes$ 结构逻辑校验 \quad $\boxtimes$ EI 关键词外延排序筛查 \quad $\boxtimes$ 句式凝练与英译校对。
+
+\vspace{0.3cm}
+\noindent 在撰写《毕设论文（摘要）》过程中，作者严格遵守学术规范，独立拟定全篇核心研究数据与结论，仅借助大模型对六大摘要要素的句式衔接、EI 检索词外延层级及中英文对译准确性进行辅助润色。具体借助大模型修改完善的句子明细如表 \ref{tab:abs_ai_log} 所示：
+
+\begin{table}[htbp]
+    \centering
+    \caption{大模型辅助写作具体句子对照说明表}
+    \label{tab:abs_ai_log}
+    \begin{tabular}{C{2.4cm} C{3.0cm} L{8.6cm}}
+        \toprule
+        \textbf{辅助维度} & \textbf{对应摘要要素} & \textbf{具体辅助句子与人工修正说明} \\
+        \midrule
+        六要素凝练与字数控制 & 中文摘要第 2 句（主要问题） & 原始草稿分三句话罗列 Word、Excel 和 PPT 的缺点导致超字数；借助大模型将其合并凝练为单句：“针对传统单机办公工具在文字处理、电子表格与演示文稿之间存在的格式壁垒、跨组件数据更新滞后以及多人并发编辑冲突等主要问题……”，使全文总字数精确控制在 516 字（400--600 字规定范围内）。 \\
+        量化数据句式整合 & 中文摘要第 5 句（研究结果） & 借助大模型将分散的 SRS 性能指标与测试覆盖率数据整合为客观陈述句：“16 组核心测试用例实现了对全部需求项与 6 项验收准则的 100\% 双向追踪覆盖，50MB 文档加载耗时不超过 3.0s，10 万行表格公式重算耗时不超过 2.0s，多人协同字符同步延迟控制在 500ms 以内。”作者人工核对了全部数值与前两份文档的一致性。 \\
+        EI 关键词外延排序 & 中文摘要“关键词”行 & 初始选取的关键词顺序较为随意；借助大模型按概念外延从大到小重新排序为“办公自动化；综合办公软件套件；面向对象分析；跨组件数据联动”，并统一使用中文分号分隔。 \\
+        英文摘要学术句式对译 & 英文摘要第 4--5 句（研究方法与结果） & 借助大模型将“面向对象分析方法”、“泳道活动图”、“等价类划分、边界值分析与场景法”及“双向追踪覆盖”精准译为标准软件工程英文术语（\textit{object-oriented analysis methodology}、\textit{swimlane activity diagrams}、\textit{equivalence partitioning, boundary value analysis, and scenario-based testing}、\textit{bidirectional traceability}），作者人工逐句核查了与中文摘要的语义一致性。 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\end{document}
